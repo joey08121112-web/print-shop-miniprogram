@@ -1,38 +1,49 @@
 {
   "pages": [
     "pages/home/home",
+    "pages/suoyin/suoyin",
     "pages/orders/orders",
+    "pages/mine/mine",
+    "pages/print-preview/print-preview",
+    "pages/order-detail/order-detail",
     "pages/admin/admin"
   ],
+  "darkmode": true,
+  "themeLocation": "theme.json",
   "window": {
-    "backgroundTextStyle": "light",
-    "navigationBarBackgroundColor": "#F5F5F7",
-    "navigationBarTitleText": "milo 打印",
-    "navigationBarTextStyle": "black",
-    "backgroundColor": "#F5F5F7"
+    "backgroundTextStyle": "@bgTxtStyle",
+    "navigationBarBackgroundColor": "@navBgColor",
+    "navigationBarTitleText": "RMW的纸间",
+    "navigationBarTextStyle": "@navTxtStyle",
+    "backgroundColor": "@bgColor"
   },
   "tabBar": {
     "custom": true,
-    "color": "#86868b",
-    "selectedColor": "#FF6700",
-    "backgroundColor": "#ffffff",
-    "borderStyle": "white",
+    "color": "@tabColor",
+    "selectedColor": "@tabSelectedColor",
+    "backgroundColor": "@tabBgColor",
+    "borderStyle": "@tabBorderStyle",
     "list": [
       {
         "pagePath": "pages/home/home",
-        "text": "首页"
+        "text": "打印"
+      },
+      {
+        "pagePath": "pages/suoyin/suoyin",
+        "text": "缩印"
       },
       {
         "pagePath": "pages/orders/orders",
-        "text": "我的订单"
+        "text": "记录"
       },
       {
-        "pagePath": "pages/admin/admin",
-        "text": "管理"
+        "pagePath": "pages/mine/mine",
+        "text": "我的"
       }
     ]
   },
   "cloud": true,
+  "lazyCodeLoading": "requiredComponents",
   "sitemapLocation": "sitemap.json",
   "style": "v2"
 }

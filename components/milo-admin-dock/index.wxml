@@ -1,0 +1,16 @@
+<view class="tab-bar {{hidden ? 'is-hidden' : ''}}" aria-hidden="{{hidden}}">
+  <view class="tab-dock is-five">
+    <view
+      wx:for="{{list}}"
+      wx:key="pagePath"
+      class="tab-item {{selected === index ? 'active' : ''}}"
+      data-path="{{item.pagePath}}"
+      data-index="{{index}}"
+      data-admin-tab="{{item.isAdminTab ? '1' : ''}}"
+      bindtap="switchTab"
+    >
+      <image class="tab-icon" src="/images/ui/{{item.icon}}.png" mode="aspectFit" />
+      <text class="tab-text">{{item.text}}</text>
+    </view>
+  </view>
+</view>

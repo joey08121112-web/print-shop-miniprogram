@@ -1,0 +1,144 @@
+<page-meta page-style="{{infoSheet || showProfileModal ? 'overflow:hidden' : ''}}" />
+<import src="../../components/milo-print-flow/templates.wxml" />
+<view class="milo with-tabs mine-page">
+ <view wx:if="{{previewMode}}" class="notice">体验模式：请使用测试文件。</view>
+ <view wx:if="{{backendError}}" class="error">{{backendError}}<button class="link" bindtap="retryBackendLogin">重试登录</button></view>
+
+ <view class="m-top">
+  <view class="m-status {{shopStatusKnown ? (shopClosed ? 'is-closed' : 'is-open') : ''}}"><view class="m-status-dot" /><text>{{shopStatusKnown ? (shopClosed ? '暂停打印' : '可提交打印') : '状态待确认'}}</text></view>
+  <button class="m-ghost" bindtap="openShopContact">取件说明</button>
+ </view>
+ <shop-contact info="{{shopInfo}}" visible="{{showShopContact}}" bind:close="closeShopContact" />
+
+ <view class="m-head">
+  <view class="m-title">我的</view>
+ </view>
+
+ <view class="m-group m-profile" bindtap="openProfileModal">
+  <image class="m-avatar" src="{{profile.avatarFileID || '/images/user.png'}}" mode="aspectFill" />
+  <view class="m-profile-copy">
+   <view class="m-profile-name">{{profile.nickname || '填写称呼和手机号'}}</view>
+   <view class="m-profile-sub">{{profile.nickname ? '取件称呼 · 会印在防混纸封面页上' : '填写称呼和手机号，方便出纸后认人和联系'}}</view>
+  </view>
+  <text class="m-profile-action">{{profile.nickname ? '修改 ›' : '去填写 ›'}}</text>
+ </view>
+
+ <view class="m-label">
+  <text>打印与取件</text>
+  <button class="m-label-action" bindtap="goToOrdersTab" data-filter="all">全部记录 ›</button>
+ </view>
+ <view class="m-group">
+  <view class="m-stats">
+   <button class="m-stat" bindtap="goToOrdersTab" data-filter="active">
+    <text class="m-stat-num {{mineCounts.pending > 0 ? 'is-accent' : ''}}">{{mineCounts.pending}}</text>
+    <text class="m-stat-label">待打印</text>
+   </button>
+   <button class="m-stat" bindtap="goToOrdersTab" data-filter="active">
+    <text class="m-stat-num {{mineCounts.printing > 0 ? 'is-accent' : ''}}">{{mineCounts.printing}}</text>
+    <text class="m-stat-label">打印中</text>
+   </button>
+   <button class="m-stat" bindtap="goToOrdersTab" data-filter="active">
+    <text class="m-stat-num {{mineCounts.ready > 0 ? 'is-accent' : ''}}">{{mineCounts.ready}}</text>
+    <text class="m-stat-label">待取件</text>
+   </button>
+   <button class="m-stat" bindtap="goToOrdersTab" data-filter="all">
+    <text class="m-stat-num {{mineCounts.done > 0 ? 'is-ink' : ''}}">{{mineCounts.done}}</text>
+    <text class="m-stat-label">已完成</text>
+   </button>
+  </view>
+
+  <view wx:if="{{mineCurrentOrder}}" class="m-order">
+   <view class="m-order-head" bindtap="openMineOrder">
+    <view class="m-order-copy">
+     <text class="m-order-name">{{mineCurrentOrder.singleFileName || mineCurrentOrder.firstFileName}}</text>
+     <view wx:if="{{mineCurrentOrder.fileCount > 1}}" class="m-more-hint">
+      <text>共 {{mineCurrentOrder.fileCount}} 份文件</text>
+      <text>·</text>
+      <text class="m-more-hint-cta">点击查看更多 ›</text>
+     </view>
+     <view class="m-order-meta">
+      <text class="m-state state-{{mineCurrentOrder.pillTone}}">{{mineCurrentOrder.pillLabel}}</text>
+      <text class="m-order-spec">{{mineCurrentOrder.specText}}</text>
+     </view>
+    </view>
+    <text class="m-order-price">#{{mineCurrentOrder.orderIdShort}}</text>
+   </view>
+
+   <view wx:if="{{mineCurrentOrder.stepIdx === 0}}" class="m-order-act">
+    <button class="m-strip-btn" bindtap="openMineOrder"><text>已提交，等待发送到打印机</text><text class="m-strip-cta">看取件码 ›</text></button>
+   </view>
+   <view wx:elif="{{mineCurrentOrder.stepIdx === 1}}" class="m-order-act">
+    <button class="m-strip-btn" bindtap="openMineOrder"><text class="m-strip-text">正在为你打印，印好后会通知你</text><text class="m-strip-cta">查看进度 ›</text></button>
+   </view>
+   <view wx:elif="{{mineCurrentOrder.pickupMode === 'delivery'}}" class="m-order-act">
+    <button class="m-strip-btn" bindtap="openMineOrder"><text class="m-strip-text">已印好，将送至 {{mineCurrentOrder.address || '你的宿舍'}}</text><text class="m-strip-cta">查看 ›</text></button>
+   </view>
+   <view wx:else class="m-order-act">
+    <view class="m-pickup" bindtap="openMineOrder">
+     <view class="m-pickup-left">
+      <text class="m-pickup-kicker">取件码</text>
+      <text class="m-pickup-code">{{mineCurrentOrder.orderIdShort}}</text>
+     </view>
+     <view class="m-pickup-right">
+      <text class="m-pickup-strong">凭取件码领取</text>
+      <text class="m-pickup-sub">已印好，可以取件了 ›</text>
+     </view>
+    </view>
+   </view>
+  </view>
+
+  <view wx:else class="m-order-empty">
+   <text class="m-empty-text">暂无进行中的打印任务</text>
+   <button class="m-empty-link" bindtap="goHomePrint">去打印 ›</button>
+  </view>
+ </view>
+
+ <view class="m-label"><text>打印说明</text></view>
+ <view class="m-group">
+  <button class="m-row" bindtap="showFormats">
+   <view class="m-row-copy">
+    <text class="m-row-title">支持格式与纸张</text>
+    <text class="m-row-sub">支持 Word / Excel / PPT / PDF / 图片 · A4 单双面</text>
+   </view>
+   <text class="m-row-arrow">›</text>
+  </button>
+  <button class="m-row" bindtap="showHelp">
+   <view class="m-row-copy">
+    <text class="m-row-title">使用说明</text>
+    <text class="m-row-sub">上传、预览、打印和取件怎么走</text>
+   </view>
+   <text class="m-row-arrow">›</text>
+  </button>
+  <button class="m-row" bindtap="showPrivacy">
+   <view class="m-row-copy">
+    <text class="m-row-title">用户协议与隐私政策</text>
+    <text class="m-row-sub">信息收集说明 · 文件上传 24 小时后自动删除</text>
+   </view>
+   <text class="m-row-arrow">›</text>
+  </button>
+ </view>
+
+ <block wx:if="{{isAdmin}}">
+  <view class="m-label">
+   <text>打印队列管理</text>
+   <text class="m-label-note">仅管理员可见</text>
+  </view>
+  <view class="m-group">
+   <button class="m-row" bindtap="openAdmin">
+    <view class="m-row-copy">
+     <text class="m-row-title">进入打印工作台</text>
+     <text class="m-row-sub">一键发送到打印机、查看出纸与取件进度</text>
+    </view>
+    <text class="m-row-cta">进入 ›</text>
+   </button>
+  </view>
+ </block>
+
+ <view class="m-foot">
+  <view wx:if="{{shopInfo.businessNote}}" class="m-foot-note">{{shopInfo.businessNote}}</view>
+  <button wx:else class="m-foot-link" bindtap="openShopContact">查看取件说明</button>
+ </view>
+
+ <template is="profile-form" data="{{showProfileModal,tempAvatarPath,profile,nicknameInput,phoneInput,phoneValid,authAgreed,authError,savingProfile,showProfileModalClosing}}" />
+ <template is="info-sheet" data="{{infoSheet,infoSheetClosing,priceRows}}" />
+</view>

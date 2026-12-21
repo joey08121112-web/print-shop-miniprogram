@@ -6,7 +6,7 @@ const FIELD_CAPS = {
   fileName: 80,      // 云存储文件名（入库展示用）
   fileID: 200,       // cloud:// 文件 ID
   fileId: 40,        // 文件条目 id（客户端生成，入库截断）
-  printRange: 100,   // 打印范围串，如 "1-3,5"
+  printRange: 100,   // 打印范围串，如 "1-3,5"；报价规则超长拒绝，不截断
   pickupTime: 50,    // 取件时间文案，如 "今天 14:00"
   address: 100,
   phone: 20,
@@ -19,8 +19,8 @@ const FIELD_CAPS = {
 
 /** 订单/请求条数上限 */
 const LIST_CAPS = {
-  maxFilesPerOrder: 20,
-  maxPendingOrders: 5,
+  maxFilesPerOrder: 50,
+  maxPendingOrders: 20,
   maxCopiesPerFile: 999,
   maxOrdersCustomerPage: 50,
   maxOrdersAdminApi: 100,

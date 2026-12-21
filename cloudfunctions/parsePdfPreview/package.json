@@ -5,6 +5,11 @@
   "main": "index.js",
   "dependencies": {
     "wx-server-sdk": "~2.6.3",
-    "pdf-lib": "^1.17.1"
+    "pdf-lib": "^1.17.1",
+    "jszip": "^3.10.1",
+    "sharp": "0.35.5"
+  },
+  "engines": {
+    "node": ">=20.9.0"
   }
 }

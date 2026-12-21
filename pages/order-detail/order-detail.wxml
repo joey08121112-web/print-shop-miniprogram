@@ -1,0 +1,73 @@
+<page-meta page-style="{{actionDraft || showStaffSheet ? 'overflow:hidden' : ''}}" />
+<import src="../../utils/action-dialog.wxml" />
+<import src="../../components/milo-order-flow/templates.wxml" />
+<view class="milo detail-page">
+ <view wx:if="{{previewMode}}" class="notice">体验模式：请使用测试文件。</view>
+ <view wx:if="{{backendError}}" class="error">{{backendError}}<button class="link" bindtap="retryBackendLogin">重试登录</button></view>
+
+ <view class="d-top">
+  <text class="d-top-caption">{{order ? '取件码 ' + order.orderIdShort : '打印详情'}}</text>
+  <button class="d-ghost" bindtap="openShopContact">取件说明</button>
+ </view>
+ <shop-contact info="{{shopInfo}}" visible="{{showShopContact}}" bind:close="closeShopContact" />
+ <template is="sync-status" data="{{lastSyncedAt,syncError,quoteNotice,loading,pendingActionNotice,actionDraft,actionBusy,actionDraftClosing}}" />
+
+ <block wx:if="{{order}}">
+  <view class="d-head">
+   <view class="d-title">{{order.config.label}}</view>
+   <view class="d-sub">{{order.managerContact && !order.isCancelled && order.status !== 'delivered' && order.pickupMode !== 'delivery' ? (order.status === 'ready' ? '已由 ' + order.managerContact.managerName + ' 打印完成，可前往领取' : order.status === 'processing' ? '正在由 ' + order.managerContact.managerName + ' 打印中' : '将由 ' + order.managerContact.managerName + ' 负责打印') : order.config.desc}}</view>
+  </view>
+
+  <view class="d-group d-hero-group">
+   <view wx:if="{{!order.isCancelled && order.status !== 'delivered' && order.pickupMode !== 'delivery'}}" class="d-voucher-hero">
+    <view class="d-voucher-left">
+     <text class="d-voucher-kicker">取件码</text>
+     <text selectable="{{true}}" class="d-voucher-code">{{order.orderIdShort}}</text>
+    </view>
+    <button class="d-code-copy" data-code="{{order.orderIdShort}}" bindtap="copyPickupCode">复制取件码</button>
+   </view>
+
+   <view wx:if="{{!order.isCancelled}}" class="milo-stepper {{!order.isCancelled && order.status !== 'delivered' && order.pickupMode !== 'delivery' ? 'has-hero' : ''}}">
+    <view class="milo-step {{order.fourStepIdx > 0 ? 'is-done' : order.fourStepIdx === 0 ? 'is-current' : ''}}">
+     <view class="milo-step-node"><text wx:if="{{order.fourStepIdx > 0}}" class="milo-step-check">✓</text><view wx:elif="{{order.fourStepIdx === 0}}" class="milo-step-dot" /></view>
+     <text class="milo-step-label">待打印</text>
+    </view>
+    <view class="milo-step {{order.fourStepIdx > 1 ? 'is-done' : order.fourStepIdx === 1 ? 'is-current' : ''}}">
+     <view class="milo-step-node"><text wx:if="{{order.fourStepIdx > 1}}" class="milo-step-check">✓</text><view wx:elif="{{order.fourStepIdx === 1}}" class="milo-step-dot" /></view>
+     <text class="milo-step-label">打印中</text>
+    </view>
+    <view class="milo-step {{order.fourStepIdx > 2 ? 'is-done' : order.fourStepIdx === 2 ? 'is-current' : ''}}">
+     <view class="milo-step-node"><text wx:if="{{order.fourStepIdx > 2}}" class="milo-step-check">✓</text><view wx:elif="{{order.fourStepIdx === 2}}" class="milo-step-dot" /></view>
+     <text class="milo-step-label">待取件</text>
+    </view>
+    <view class="milo-step {{order.fourStepIdx >= 3 ? 'is-current' : ''}}">
+     <view class="milo-step-node"><view wx:if="{{order.fourStepIdx >= 3}}" class="milo-step-dot" /></view>
+     <text class="milo-step-label">已完成</text>
+    </view>
+   </view>
+   <view wx:else class="d-cancelled">该打印任务已取消，如需重新打印请返回首页上传文件。</view>
+
+   <view wx:if="{{order.managerContact && order.managerContact.location && !order.isCancelled && order.status !== 'delivered' && order.pickupMode !== 'delivery'}}" class="d-loc-note">自取点：{{order.managerContact.location}}</view>
+
+   <view wx:if="{{order.status === 'ready' && order.pickupMode === 'delivery'}}" class="d-strip">已印好，将送至 {{order.address || '你填写的宿舍'}}</view>
+   <view wx:elif="{{!order.isCancelled && order.status !== 'delivered' && order.pickupMode === 'delivery'}}" class="d-strip">取件码 #{{order.orderIdShort}} · 印好后送至 {{order.address || '你填写的宿舍'}}</view>
+  </view>
+
+  <view wx:if="{{order.managerContacts.length && !order.isCancelled && order.status !== 'delivered'}}" class="d-staff-trigger" bindtap="openStaffSheet" role="button">
+   <view class="staff-ava-stack">
+    <view wx:for="{{order.managerContacts}}" wx:for-item="mgr" wx:key="stationId" class="staff-ava-stack-item">
+     <image wx:if="{{mgr.managerAvatar && !mgr.avatarFailed}}" class="mgr-avatar-img" src="{{mgr.managerAvatar}}" mode="aspectFill" binderror="onManagerAvatarError" data-src="{{mgr.managerAvatar}}" />
+     <text wx:else>{{mgr.initial}}</text>
+    </view>
+   </view>
+   <view class="d-staff-trigger-main">
+    <view class="d-staff-trigger-title">{{order.pickupMode === 'delivery' ? '联系打印员' : (order.staffSlashNames ? '取件请联系 ' + order.staffSlashNames : '取件请联系')}}</view>
+    <view class="d-staff-trigger-sub">{{order.managerContacts.length > 1 ? '联系任意一位都可以' : '报取件码即可联系'}}</view>
+   </view>
+   <text class="d-staff-trigger-btn">查看联系号</text>
+  </view>
+
+  <template is="order-facts" data="{{order,syncError}}" />
+  <template is="staff-contact-sheet" data="{{visible: showStaffSheet, title: order.pickupMode === 'delivery' ? '联系打印员' : '取件请联系', contacts: order.managerContacts, subtitle: order.managerContact ? ('本单由 ' + order.managerContact.managerName + ' 出纸，' + (order.managerContacts.length > 1 ? '联系以下任意一位都可以' : '报取件码即可联系')) : (order.managerContacts.length > 1 ? '联系以下任意一位打印员都可以，报取件码即可' : '报取件码即可联系打印员'), pickupCode: order.orderIdShort}}" />
+ </block>
+</view>

@@ -1,0 +1,14 @@
+// Isolated simulator project. Does not initialize CloudBase or call a real backend.
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const root=path.resolve(__dirname,'../..'),out=path.join(root,'协作计划/2026-10-23-一页快印/交付/C/wechat-ui-project');
+fs.mkdirSync(out,{recursive:true});
+const list=['app.wxss','pages/admin/admin.js','pages/admin/admin.json','pages/admin/admin.wxml','pages/admin/admin.wxss','shared/quote.js','utils/order-actions.js','utils/backend.js','config/backend.js','utils/order-display.js','utils/order-view.js','utils/page-sync.js','utils/action-dialog.wxml','utils/action-dialog.wxss','images/file.png','images/user.png','images/warning.png','images/package.png','images/truck.png'];
+const hash={};for(const file of list){const b=fs.readFileSync(path.join(root,file));fs.mkdirSync(path.dirname(path.join(out,file)),{recursive:true});fs.writeFileSync(path.join(out,file),b);hash[file]=crypto.createHash('sha256').update(b).digest('hex');}
+const Q=require('../../shared/quote'),Life=require('../../shared/orderLifecycle');
+const o={_id:'synthetic-C-000001',schemaVersion:2,revision:0,status:'pending',paymentStatus:'unpaid',pickupMode:'pickup',pickupTime:'历史示例时间（日期待核实）',createdAt:'2026-10-26T01:00:00Z',customer:{nickname:'本地合成顾客（无真实资金）'},files:[{id:'file1',name:'合成工单_21页双面2份_不调用真实打印.pdf',pages:21,copies:2,doubleSided:true,color:false,pageCountSource:'content',pageCountVerified:true}],transferReports:[],receipts:[],refundTasks:[]};Object.assign(o,Q.autoApprove(o,new Date('2026-10-26T01:00:00Z')));
+fs.writeFileSync(path.join(out,'fixture.js'),'module.exports='+JSON.stringify(Life.decorate(o),null,2)+';');
+fs.writeFileSync(path.join(out,'app.json'),JSON.stringify({pages:['pages/admin/admin'],window:{navigationBarTitleText:'合成验收 · 非真实交易',navigationBarBackgroundColor:'#FAF9F6'}},null,2));
+fs.writeFileSync(path.join(out,'app.js'),`const fixture=require('./fixture.js');\nApp({globalData:{openid:'synthetic-admin',isAdmin:true,ready:true},onReady(cb){cb(this.globalData)},onLaunch(){wx.cloud.callFunction=opts=>{const result=opts.name==='updateOrder' && opts.data.action==='queryAllOrders'?{code:0,data:[fixture],hasMore:false,nextCursor:null}:{code:-1,retryable:false,message:'隔离UI验收：禁止真实后端/资金/文件操作'};if(opts.success)opts.success({result});return Promise.resolve({result});};}});\n`);
+fs.writeFileSync(path.join(out,'project.config.json'),JSON.stringify({appid:JSON.parse(fs.readFileSync(path.join(root,'project.config.json'),'utf8')).appid,projectname:'C-isolated-synthetic-admin',compileType:'miniprogram',setting:{urlCheck:false,es6:true,enhance:true}},null,2));
+fs.writeFileSync(path.join(out,'SOURCE-MANIFEST.json'),JSON.stringify({evidence:'test-only isolated simulator project; production bootstrap not replaced',sourceSha256:hash},null,2));
+console.log(out);

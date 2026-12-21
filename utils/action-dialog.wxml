@@ -1,0 +1,36 @@
+<template name="action-dialog">
+  <view wx:if="{{actionDraft}}" class="action-overlay {{actionDraftClosing ? 'closing' : ''}}" catchtap="closeAction">
+    <view class="action-panel" role="dialog" aria-label="{{actionDraft.title}}" catchtap="preventBubble">
+      <view class="action-title">{{actionDraft.title}}</view>
+      <view wx:if="{{actionDraft.isAdmin}}" class="action-meta">订单 #{{actionDraft.orderIdShort}} · 报价 v{{actionDraft.expectedQuoteVersion}}</view>
+      <view wx:else class="action-meta">订单 #{{actionDraft.orderIdShort}}</view>
+      <view wx:if="{{actionDraft.context}}" class="action-summary-box">
+        <text class="action-summary-main">{{actionDraft.context}}</text>
+        <text wx:if="{{actionDraft.printSummary}}" class="action-summary-sub">{{actionDraft.printSummary}}</text>
+      </view>
+      <view wx:if="{{actionDraft.isAdmin && actionDraft.action !== 'confirmReceipt' && actionDraft.action !== 'reprint'}}" class="action-warning">只登记已发生的事实。顾客报告不代表到账；退款登记须先核对微信中已人工退回的记录。取消/暂停申请仅阻断软件推进，店家需人工停止尚未完成的操作。</view>
+      <block wx:for="{{actionDraft.fields}}" wx:key="key" wx:if="{{!item.hidden}}">
+        <view wx:if="{{item.type === 'check'}}" class="action-check {{item.value === '1' ? 'is-on' : ''}}" role="checkbox" aria-checked="{{item.value === '1'}}" aria-label="{{item.label}}" data-field="{{item.key}}" bindtap="toggleActionCheck">
+          <view class="action-check-box"><text wx:if="{{item.value === '1'}}" class="action-check-mark">✓</text></view>
+          <view class="action-check-text">
+            <text class="action-check-label">{{item.label}}</text>
+            <text wx:if="{{item.sub}}" class="action-check-sub">{{item.sub}}</text>
+          </view>
+        </view>
+        <view wx:else class="action-field">
+          <view class="action-field-head">
+            <text class="action-field-label">{{item.label}}</text>
+            <button wx:if="{{item.type === 'time' && !actionDraft.pending && !actionBusy}}" class="action-now-btn" data-field="{{item.key}}" bindtap="fillCurrentBeijingTime">填入当前时间</button>
+          </view>
+          <input type="{{(item.type === 'money' || item.type === 'zeroMoney') ? 'digit' : item.type === 'integer' ? 'number' : 'text'}}" value="{{item.value}}" data-field="{{item.key}}" bindinput="onActionInput" disabled="{{!!actionDraft.pending || actionBusy}}" maxlength="200" placeholder="{{item.placeholder || (item.type === 'time' ? '如 2026-10-22 10:00（可点右上角填入现在）' : item.key === 'reason' ? '比如：不需要了、文件选错了' : '请填写')}}" />
+        </view>
+      </block>
+      <view wx:if="{{actionDraft.action === 'reprint' && actionDraft.reprintText}}" class="action-summary-box action-reprint-sum"><text class="action-summary-main">{{actionDraft.reprintText}}</text></view>
+      <view wx:if="{{actionDraft.error}}" class="action-error">{{actionDraft.error}}</view>
+      <button wx:if="{{actionDraft.stale}}" bindtap="reconfirmAction" disabled="{{actionBusy}}">{{actionDraft.isAdmin ? '刷新订单后重新核对' : '订单有变化，刷新后再确认'}}</button>
+      <button class="action-submit" wx:else bindtap="submitAction" disabled="{{actionBusy || (actionDraft.action === 'reprint' && !actionDraft.reprintOk)}}">{{actionBusy ? '处理中…' : actionDraft.pending ? (actionDraft.isAdmin ? '重试原操作 / 查询结果' : '再试一次') : (actionDraft.submitLabel || '确认提交')}}</button>
+      <button wx:if="{{actionDraft.stale}}" bindtap="discardAction">放弃本次操作</button>
+      <button class="action-cancel" bindtap="closeAction" disabled="{{actionBusy}}">{{actionDraft.isAdmin ? '收起' : '返回'}}</button>
+    </view>
+  </view>
+</template>

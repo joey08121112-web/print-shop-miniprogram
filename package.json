@@ -2,12 +2,34 @@
   "name": "milo-print-shop",
   "version": "1.1.0",
   "private": true,
-  "description": "milo 打印小店 · 根目录仅存放本地脚本依赖（generate-icons 图标生成），不影响小程序与云函数运行",
+  "description": "milo \u6253\u5370\u5c0f\u5e97 \u00b7 \u6839\u76ee\u5f55\u4ec5\u5b58\u653e\u672c\u5730\u811a\u672c\u4f9d\u8d56\uff08generate-icons \u56fe\u6807\u751f\u6210\uff09\uff0c\u4e0d\u5f71\u54cd\u5c0f\u7a0b\u5e8f\u4e0e\u4e91\u51fd\u6570\u8fd0\u884c",
   "scripts": {
     "icons": "node generate-icons.js",
-    "test": "node test/pricing.test.js"
+    "sync:shared": "node scripts/sync-shared.cjs",
+    "sync:shared:check": "node scripts/sync-shared.cjs --check",
+    "test": "npm run test:legacy && npm run test:a && npm run test:b && npm run test:revamp-a && npm run test:revamp-b && npm run test:revamp-c && npm run test:rate-limit",
+    "test:active": "npm run sync:shared:check && npm run test:multi-station && npm run test:no-pay-autoprint && npm run test:admin-dock-print && npm run test:print-progress-cover && npm run test:legacy && npm run test:a",
+    "test:print-progress-cover": "node test/print-progress-cover/run.cjs",
+    "test:legacy": "node test/pricing.test.js && node test/truncation.test.js && node test/fileOwnership.test.js && node test/quoteApproval.test.js && node test/detectPages.test.js && node test/autoQuote.test.js",
+    "test:a": "node test/parallel-a/run.cjs",
+    "test:b": "node test/parallel-b/run.cjs",
+    "test:revamp-a": "node test/revamp-a/run.cjs",
+    "test:revamp-integration": "node test/revamp-integration/run.cjs",
+    "test:revamp-b": "node test/revamp-b/run.cjs && node test/revamp-b/handlers.cjs && node test/revamp-b/compat.cjs",
+    "test:revamp-c": "node --require ./test/revamp-integration/output-isolation.cjs test/revamp-c/run.cjs",
+    "test:rate-limit": "node test/rate-limit/run.cjs",
+    "test:page-picker": "node test/page-picker/run.cjs",
+    "test:admin-dock-print": "node test/admin-dock-print/run.cjs",
+    "test:no-pay-autoprint": "node test/no-pay-autoprint/run.cjs",
+    "test:multi-station": "node test/multi-station-rbac/run.cjs",
+    "test:suoyin": "node test/suoyin/run.cjs",
+    "test:print-pdf": "node test/print-pdf/run.cjs",
+    "test:print-pdf:regression": "node test/print-pdf/regression.cjs"
   },
   "dependencies": {
-    "canvas": "^3.2.3"
+    "canvas": "^3.2.3",
+    "jszip": "^3.10.1",
+    "pdf-lib": "^1.17.1",
+    "sharp": "0.35.5"
   }
 }

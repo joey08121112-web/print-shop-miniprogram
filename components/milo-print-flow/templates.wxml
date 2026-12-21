@@ -1,0 +1,134 @@
+<template name="request-recovery">
+  <view wx:if="{{pendingRequest && !pendingSubmitting}}" class="notice">
+    <view>{{requestMessage}}</view><button class="secondary" bindtap="recoverRequest" disabled="{{isSubmitting}}">{{isSubmitting ? '正在查询…' : '再查一次'}}</button>
+    <button wx:if="{{pendingRequest.state === 'not_found'}}" class="link" bindtap="retryRequest" disabled="{{isSubmitting}}">重新提交（不会重复下单）</button>
+    <button wx:if="{{pendingRequest.state === 'failed'}}" class="link" bindtap="editFailedRequest">修改后重新提交</button>
+  </view>
+</template>
+<template name="delivery-form">
+  <view class="delivery-cards">
+    <button class="delivery-card {{pickupMode === 'pickup' ? 'is-selected' : ''}}" bindtap="selectPickupMode" data-mode="pickup" disabled="{{!!pendingRequest || isSubmitting}}">
+      <view class="delivery-card-head"><text class="delivery-card-title">自取</text><text wx:if="{{pickupMode === 'pickup'}}" class="delivery-card-check">✓</text></view>
+      <text class="delivery-card-sub">凭 6 位取件码自取</text>
+    </button>
+    <button class="delivery-card {{pickupMode === 'delivery' ? 'is-selected' : ''}}" bindtap="selectPickupMode" data-mode="delivery" disabled="{{!!pendingRequest || isSubmitting}}">
+      <view class="delivery-card-head"><text class="delivery-card-title">宿舍配送</text><text wx:if="{{pickupMode === 'delivery'}}" class="delivery-card-check">✓</text></view>
+      <text class="delivery-card-sub">自动记住上次楼栋和手机</text>
+    </button>
+  </view>
+  <view wx:if="{{pickupMode === 'delivery'}}" class="delivery-inputs-card">
+    <view class="field"><text class="field-label">楼栋 / 房间</text><input value="{{address}}" placeholder="填写楼栋和房间" bindinput="inputAddress" maxlength="100" disabled="{{!!pendingRequest || isSubmitting}}" /></view>
+    <view class="field"><text class="field-label">联系电话</text><input type="number" value="{{phone}}" placeholder="11 位手机号" bindinput="inputPhone" maxlength="11" disabled="{{!!pendingRequest || isSubmitting}}" /></view>
+    <view class="hint">{{deliveryNote || '填写楼栋房间和手机号，印好后安排宿舍配送。'}}</view>
+  </view>
+  <picker range="{{timeSlots}}" range-key="label" bindchange="changeTime" disabled="{{!!pendingRequest || isSubmitting}}"><view class="picker-row-card"><text>期望时间</text><text class="picker-row-val">{{selectedTimeLabel || '尽快打印 ›'}}</text></view></picker>
+  <view class="hint">默认尽快打印，如需预约时间再点上方切换。</view><view class="error" wx:if="{{appointmentError}}">{{appointmentError}}</view>
+</template>
+<template name="profile-form">
+ <view wx:if="{{showProfileModal}}" class="overlay auth-overlay {{showProfileModalClosing ? 'closing' : ''}}" bindtap="closeProfileModal">
+  <view class="panel auth-sheet" role="dialog" aria-modal="true" aria-label="设置取件身份" catchtap="preventBubble">
+   <view class="auth-handle" />
+   <view class="auth-sheet-head">
+    <view class="auth-head-copy">
+     <view class="auth-title">{{profile.nickname ? '修改称呼和手机号' : '填写称呼和手机号'}}</view>
+     <view class="auth-subtitle">称呼印在防混纸封面页，手机号仅用于店家联系你（头像选填）</view>
+    </view>
+    <button class="auth-close-btn" bindtap="closeProfileModal" aria-label="关闭">×</button>
+   </view>
+   <view class="auth-avatar-zone">
+    <button class="auth-avatar-trigger {{(tempAvatarPath || profile.avatarFileID) ? 'is-filled' : ''}}" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+     <image class="auth-avatar-img" src="{{tempAvatarPath || profile.avatarFileID || '/images/user.png'}}" mode="aspectFill" />
+     <view class="auth-avatar-tag">{{(tempAvatarPath || profile.avatarFileID) ? '更换' : '选填'}}</view>
+    </button>
+    <text class="auth-avatar-tip">{{(tempAvatarPath || profile.avatarFileID) ? '已选用微信头像' : '头像选填，可直接填写下方称呼'}}</text>
+   </view>
+   <view class="auth-nick-row">
+    <text class="auth-nick-label">称呼</text>
+    <input class="auth-nick-input" type="nickname" cursor-spacing="24" value="{{nicknameInput}}" bindinput="onNicknameInput" bindblur="onNicknameInput" maxlength="20" placeholder="点此使用微信昵称或输入称呼" />
+   </view>
+   <view class="auth-nick-row auth-phone-row">
+    <text class="auth-nick-label">手机号</text>
+    <input class="auth-nick-input" type="number" cursor-spacing="24" value="{{phoneInput}}" bindinput="onPhoneInput" maxlength="11" placeholder="11 位手机号，用于店家联系你" />
+   </view>
+   <view wx:if="{{authError}}" class="auth-error-banner" role="alert">{{authError}}</view>
+   <view class="auth-agreement" bindtap="toggleAuthAgree">
+    <view class="auth-check {{authAgreed ? 'checked' : ''}}">{{authAgreed ? '✓' : ''}}</view>
+    <view class="auth-agreement-copy">
+     <text>我已阅读并同意</text>
+     <text class="auth-agreement-link" catchtap="showTerms">《用户服务协议》</text>
+     <text>和</text>
+     <text class="auth-agreement-link" catchtap="showPrivacy">《隐私政策》</text>
+    </view>
+   </view>
+   <button class="primary auth-submit-btn" data-require-agree="1" bindtap="saveProfile" disabled="{{savingProfile}}">{{savingProfile ? '正在保存…' : (profile.nickname ? '保存修改' : '完成设置')}}</button>
+  </view>
+ </view>
+</template>
+<template name="info-sheet">
+ <view wx:if="{{infoSheet}}" class="overlay {{infoSheetClosing ? 'closing' : ''}}" bindtap="closeInfo"><view class="panel" catchtap="preventBubble">
+  <view class="info-handle" />
+  <view class="sheet-head"><view class="section-title">{{(infoSheet === 'privacy' || infoSheet === 'terms') ? '协议与隐私' : '打印指南'}}</view><button class="link" bindtap="closeInfo">完成</button></view>
+  <view wx:if="{{infoSheet === 'privacy' || infoSheet === 'terms'}}" class="info-seg" style="grid-template-columns:repeat(2, minmax(0, 1fr));">
+   <button class="info-seg-btn {{infoSheet === 'privacy' ? 'is-on' : ''}}" data-tab="privacy" bindtap="switchInfoTab">隐私政策</button>
+   <button class="info-seg-btn {{infoSheet === 'terms' ? 'is-on' : ''}}" data-tab="terms" bindtap="switchInfoTab">用户服务协议</button>
+  </view>
+  <view wx:else class="info-seg">
+   <button class="info-seg-btn {{infoSheet === 'prices' ? 'is-on' : ''}}" data-tab="prices" bindtap="switchInfoTab">价目</button>
+   <button class="info-seg-btn {{infoSheet === 'formats' ? 'is-on' : ''}}" data-tab="formats" bindtap="switchInfoTab">格式</button>
+   <button class="info-seg-btn {{infoSheet === 'notice' ? 'is-on' : ''}}" data-tab="notice" bindtap="switchInfoTab">须知</button>
+   <button class="info-seg-btn {{infoSheet === 'help' ? 'is-on' : ''}}" data-tab="help" bindtap="switchInfoTab">说明</button>
+  </view>
+  <block wx:if="{{infoSheet === 'prices'}}">
+   <view wx:for="{{priceRows}}" wx:key="label" class="kv-row"><text class="kv-k">{{item.label}}</text><text class="kv-v is-price">{{item.value}}</text></view>
+   <view class="info-copy">按实际打印张数自动核算（双面每 2 页算 1 张，余 1 页按 1 张计），到店自取免费。以上为参考费用，不涉及小程序内在线结算。</view>
+  </block>
+  <block wx:elif="{{infoSheet === 'formats'}}"><view class="info-copy">支持格式：PDF、Word（doc/docx）、Excel（xls/xlsx）、PPT（ppt/pptx）、JPG/JPEG、PNG，单文件不超过 20MB。</view><view class="info-copy">纸张规格：统一 A4 纸打印，支持黑白、全彩、部分页彩色，以及单面 / 自动双面打印。</view><view class="info-copy">防混纸保护：每笔任务单独起印，单数页双面多份自动拆分防串页，并自动附带防混纸封面页。</view></block>
+  <block wx:elif="{{infoSheet === 'notice'}}"><view class="info-copy">1. Word、Excel、PPT 和图片上传后会自动转为打印 PDF；直接上传 PDF 原件则仅核验页数，不作转换。</view><view class="info-copy">2. 请务必打开预览仔细核对排版、字体和页数，确认无误再下单；因文件格式或转换排版有误导致的打印偏差，需自行承担。</view><view class="info-copy">3. 上传的文件满 24 小时后会自动删除，保护个人文档隐私。</view></block>
+  <block wx:elif="{{infoSheet === 'help'}}"><view class="info-copy">1. 点「选择文件」从微信聊天选文档，或点「选照片」从手机相册选照片，后台自动转换为标准 A4 打印 PDF。</view><view class="info-copy">2. 点开预览核对版式，勾选打印页码、颜色、单双面和份数，系统同步显示参考费用。</view><view class="info-copy">3. 选好自取或宿舍配送，点「提交打印」即生成 6 位取件码；印好后微信会推送可取通知。</view><button class="link" bindtap="openShopContact">查看取件地点与联系方式 ›</button></block>
+  <block wx:elif="{{infoSheet === 'terms'}}">
+   <view class="info-copy" style="font-size:24rpx;color:var(--milo-secondary);padding-top:4rpx;">「RMW的纸间」用户服务协议 · 更新日期：2026年12月20日</view>
+   <view class="info-copy">欢迎使用「RMW的纸间」小程序（以下称「本小程序」）。使用本小程序前，请仔细阅读并确认同意本协议及《隐私政策》。</view>
+   <view class="info-copy" style="font-weight:600;color:var(--milo-text);padding-bottom:0;">一、服务内容</view>
+   <view class="info-copy" style="padding-top:6rpx;">本小程序提供校园文档与图片打印辅助服务，包括文件上传、自动转换为标准 A4 打印 PDF、在线预览核对、规格设置、提交打印任务、进度通知及取件 / 宿舍配送指引。页面展示金额为参考费用，不涉及小程序内在线结算。</view>
+   <view class="info-copy" style="font-weight:600;color:var(--milo-text);padding-bottom:0;">二、账号与信息真实性</view>
+   <view class="info-copy" style="padding-top:6rpx;">你在主动阅读并勾选同意《用户服务协议》和《隐私政策》后方可保存取件称呼、手机号及选填头像。请确保所填称呼和联系电话真实有效，以免影响防混纸封面识别、打印沟通或取件通知。</view>
+   <view class="info-copy" style="font-weight:600;color:var(--milo-text);padding-bottom:0;">三、上传内容规范</view>
+   <view class="info-copy" style="padding-top:6rpx;">请仅上传你拥有合法使用权且符合法律法规的文件与图片。严禁上传涉及违法违规、侵权盗版、色情低俗、暴力恐怖、涉密或危害公共安全的内容；一经发现，负责人有权拒绝打印并配合相关部门依法处理。</view>
+   <view class="info-copy" style="font-weight:600;color:var(--milo-text);padding-bottom:0;">四、转换与打印确认</view>
+   <view class="info-copy" style="padding-top:6rpx;">Word、Excel、PPT 和图片上传后将自动转换为标准 A4 PDF，直接上传 PDF 则仅做页数与格式核验。提交前请务必在预览页仔细核对排版、字体、页数、颜色及单双面设置；因原文件格式、缺字或转换排版差异造成的偏差，请以预览结果为准。</view>
+   <view class="info-copy" style="font-weight:600;color:var(--milo-text);padding-bottom:0;">五、文件保存与删除</view>
+   <view class="info-copy" style="padding-top:6rpx;">上传的文档、图片及转换后的打印文件自上传成功起 24 小时后自动删除（不论是否打印），请自行妥善保留原件。</view>
+   <view class="info-copy" style="font-weight:600;color:var(--milo-text);padding-bottom:0;">六、取消、异常与售后</view>
+   <view class="info-copy" style="padding-top:6rpx;">打印任务尚未发往打印机前，如需修改或取消，请通过「取件说明」联系负责人处理。如遇漏印、错印、卡纸或明显质量异常，请在取件后及时联系负责人，核实后将协助重新打印或妥善处理。</view>
+   <view class="info-copy" style="font-weight:600;color:var(--milo-text);padding-bottom:0;">七、服务中断与协议更新</view>
+   <view class="info-copy" style="padding-top:6rpx;">因网络故障、设备维护、停电等不可抗力或客观原因导致服务暂停或延迟的，我们将尽量通过小程序状态与通知说明。本协议如有更新，将在本页面展示并更新日期。</view>
+   <view class="info-copy" style="font-weight:600;color:var(--milo-text);padding-bottom:0;">八、联系方式</view>
+   <view class="info-copy" style="padding-top:6rpx;">如对本协议或打印订单有任何疑问、建议或投诉，请点击下方入口查看负责人联系号与取件地点。</view>
+   <button class="link" bindtap="openShopContact">查看取件地点与联系方式 ›</button>
+  </block>
+  <block wx:else>
+   <view class="info-copy" style="font-size:24rpx;color:var(--milo-secondary);padding-top:4rpx;">「RMW的纸间」隐私政策 · 更新日期：2026年12月20日</view>
+   <view class="info-copy">「RMW的纸间」小程序（以下称「我们」）深知个人信息对你的重要性，并承诺按最小必要原则收集、使用和保护你的信息。只有在你充分了解并主动勾选同意《用户服务协议》和《隐私政策》后，我们才会保存你的取件身份资料。</view>
+   <view class="info-copy" style="font-weight:600;color:var(--milo-text);padding-bottom:0;">一、我们收集的信息及使用目的</view>
+   <view class="info-copy" style="padding-top:6rpx;">1. 微信账号标识（OpenID）：打开小程序时通过微信云开发自动获取，仅用于识别账号归属、关联你的订单与上传文件，确保你只能访问自己的记录。</view>
+   <view class="info-copy" style="padding-top:6rpx;">2. 取件称呼（必填）与头像（选填）：通过你主动输入或微信「头像昵称填写能力」获取。称呼用于印在防混纸封面页和后台列表中核对取件人；头像仅用于在「我的」页面展示，不作他用。</view>
+   <view class="info-copy" style="padding-top:6rpx;">3. 手机号（必填）：由你主动输入，仅用于在印好后通知取件、文件异常或配送联系时与你沟通，并在你选择宿舍配送时作为默认联系电话（可随时修改）。</view>
+   <view class="info-copy" style="padding-top:6rpx;">4. 宿舍楼栋与房间号（选填）：仅在你主动选择「宿舍配送」时填写，用于打印完成后安排配送，并记忆上次填写内容以便下次下单免重复输入。</view>
+   <view class="info-copy" style="padding-top:6rpx;">5. 你主动选择的文档与照片：通过微信聊天文件或相册 / 相机选择上传，仅用于转换为标准 A4 打印 PDF、服务端统计页数与核算参考费用、生成预览及完成本次打印。</view>
+   <view class="info-copy" style="padding-top:6rpx;">6. 订阅消息授权（可选）：仅在提交打印时由你本人决定是否授权，用于推送打印进度和可取件提醒。拒绝授权不影响下单和取件。</view>
+   <view class="info-copy" style="font-weight:600;color:var(--milo-text);padding-bottom:0;">二、信息存储方式与保存期限</view>
+   <view class="info-copy" style="padding-top:6rpx;">1. 存储与处理环境：本小程序使用腾讯微信云开发（云数据库与私有云存储）、腾讯云数据万象（仅用于 Office 文档转 PDF）及微信云托管（仅用于 PDF 缩略图、页数/彩页识别及转换兜底）。</view>
+   <view class="info-copy" style="padding-top:6rpx;">2. 本地缓存：称呼、头像路径、手机号、上次配送信息及未提交的打印草稿会在本机微信缓存中按账号隔离保存，方便下次继续操作。</view>
+   <view class="info-copy" style="padding-top:6rpx;">3. 保存期限：上传的文档、图片及转换产物自上传成功起 24 小时后自动删除（不论是否打印）。订单编号、称呼、联系电话、打印规格、页数及参考费用等订单记录保留用于取件核验与售后查询；如你申请删除，我们将在核实身份后及时处理。</view>
+   <view class="info-copy" style="font-weight:600;color:var(--milo-text);padding-bottom:0;">三、信息安全与共享</view>
+   <view class="info-copy" style="padding-top:6rpx;">我们通过云端私有存储权限与账号隔离校验保护你的数据。除微信云服务及腾讯云文档转换等实现功能必需的技术基础设施外，我们不会向任何无关第三方出售、出租或共享你的个人信息；打印文件与订单资料仅限你本人及负责履约的小程序管理员访问。</view>
+   <view class="info-copy" style="font-weight:600;color:var(--milo-text);padding-bottom:0;">四、你的权利（查询、修改、撤回与删除）</view>
+   <view class="info-copy" style="padding-top:6rpx;">1. 查询与修改：你可随时在「我的」页面点击资料卡修改称呼、手机号和头像，或在「记录」页面查看本人订单。</view>
+   <view class="info-copy" style="padding-top:6rpx;">2. 撤回授权：你可在微信右上角「…」→「设置」中管理订阅消息通知授权，或停止使用并移除本小程序。</view>
+   <view class="info-copy" style="padding-top:6rpx;">3. 删除资料与投诉：如需注销账号资料、删除历史订单信息或提出隐私相关问题、投诉，请点击下方入口查看负责人联系号联系我们，我们会在核实身份后及时处理。</view>
+   <view class="info-copy" style="font-weight:600;color:var(--milo-text);padding-bottom:0;">五、未成年人保护与政策更新</view>
+   <view class="info-copy" style="padding-top:6rpx;">如你是未成年人，请在监护人指导和同意下使用本小程序并填写联系方式。本政策如有重大更新，我们将在本页面更新内容并标明日期。</view>
+   <button class="link" bindtap="openShopContact">查看取件地点与联系方式 ›</button>
+  </block>
+ </view></view>
+</template>

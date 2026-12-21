@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f5f4ed">
+  <meta name="description" content="上传文件，选好规格，清楚计价。milo 打印网页下单。">
+  <title>milo 打印 · 网页下单</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="config.js"></script>
+  <script defer src="quote.js"></script>
+  <script defer src="core.js"></script>
+  <script defer src="local-retention.js"></script>
+  <script defer src="service.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body class="customer-page home-empty" data-view="print">
+  <div class="preview-strip" id="modeNotice">本地体验 · 文件保存在当前浏览器，订单不会送达店家</div>
+  <header class="topbar"><a class="brand" href="./">milo 打印</a><div class="header-links"><span id="shopStatus" class="status-dot">本地体验</span><button type="button" class="text-button" id="contactButton">联系店家</button></div></header>
+  <main class="workspace" id="printView">
+    <section class="main-column" aria-label="文件与打印要求">
+      <div class="intro"><img class="paper-mark" src="paper-mark.png" alt=""><h1 id="homeTitle">今天，想打印什么？</h1><p id="homeSubtitle">把文件交给 milo，剩下的慢慢来。</p></div>
+      <div class="upload-box" id="dropZone">
+        <h2>从一份文件开始。</h2><p>Word、Excel、PPT、图片或 PDF</p>
+        <div class="upload-actions"><button class="button secondary" id="chooseFiles">＋ 选择文件</button><button class="button primary upload-arrow" id="uploadArrow" aria-label="选择并上传文件">↑</button></div>
+        <input id="fileInput" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.ppt,.pptx" multiple hidden>
+        <details class="wechat-help"><summary>文件在微信聊天里？先存到手机</summary><p>网页读不到微信聊天里的文件，请先保存到手机，再点「选择文件」。</p><p><strong>苹果：</strong>在微信打开文件 → 右上角「…」→「用其他应用打开」→「存储到"文件"」；上传时从「文件」里选。</p><p><strong>安卓：</strong>在微信打开文件 → 右上角「…」→「保存到手机」；上传时在「文件管理」的 Download/WeiXin 里找。</p></details>
+      </div>
+      <div class="presets" aria-label="新文件默认打印设置"><button class="preset selected" data-preset="daily" aria-pressed="true">日常资料 · 黑白双面</button><button class="preset" data-preset="color" aria-pressed="false">彩色作品</button></div>
+      <p id="globalError" class="error-message" role="alert" hidden></p>
+      <div id="operationStatus" class="operation-status" role="status" hidden></div>
+      <section id="filesSection" class="files-section" aria-labelledby="filesHeading" hidden>
+        <div class="files-heading"><h2 id="filesHeading">你的打印文件</h2><span id="fileCount"></span></div>
+        <div id="fileList" class="file-list"></div>
+      </section>
+      <section class="details-section" id="detailsSection" hidden>
+        <div class="section-heading"><h2>取件方式</h2></div>
+        <form id="detailsForm">
+          <fieldset class="pickup-switch"><legend class="sr-only">取件方式</legend><label><input type="radio" name="pickupMode" value="pickup" checked><span>自取 · 免费</span></label><label><input type="radio" name="pickupMode" value="delivery"><span>宿舍配送 · 满 ¥10 免配送费</span></label></fieldset>
+          <div class="field-grid"><label class="field">怎么称呼你<input name="customerName" autocomplete="name" maxlength="40" placeholder="方便取件时找到你" required></label><label class="field">手机号码<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="11" placeholder="用于本单取件联系" required></label></div>
+          <label class="field" id="addressField" hidden>楼栋 / 房间<input name="address" autocomplete="street-address" maxlength="100" placeholder="如 3 号楼 502"></label>
+          <label class="field">希望取件时间<select name="pickupAt" id="pickupAt" required></select><small>北京时间 · 未来 7 天 · 实际时间以店家确认为准</small></label>
+          <label class="field">给店家留句话 <span class="optional">选填</span><textarea name="remark" rows="2" maxlength="200" placeholder="其他需要店家留意的事"></textarea></label>
+        </form>
+      </section>
+      <section class="quiet-links"><button class="text-button price-entry" id="priceButton"><span>每一页，都明明白白</span><span class="detail-action">查看价目 ›</span></button><button class="text-button history-link" id="historyButton">查看本机体验订单与历史 ›</button><button class="text-button location-link" id="pickupLocation">取件地点请联系店家确认</button></section>
+      <div class="service-notes"><p id="localHelp">本地体验支持 PDF 和图片，Word、Excel、PPT 要等正式开放后才能用。</p><p>单个文件不超过 20 MB · 每单最多 20 份文件</p><p class="retention-note">文件自上传起保留 24 小时，到期自动清理，不按打印状态延期；订单、金额和打印规格记录保留。需要补打时请在期限内完成。</p></div>
+    </section>
+    <aside class="order-sidebar" aria-label="订单小结"><div class="summary-card"><span class="eyebrow">你的打印清单</span><div class="summary-title"><h2>选好，就交给我们。</h2><span class="tiny-leaf" aria-hidden="true">✳</span></div><div id="summaryFiles" class="summary-files"><div class="empty-summary">文件还没到，<br>先让这里空一会儿。</div></div><div class="summary-line"><span>打印小计</span><strong id="subtotal">—</strong></div><div class="summary-line"><span>配送费</span><strong id="deliveryFee">¥0（自取）</strong></div><div class="summary-total"><span>合计</span><strong id="total">¥0.00</strong></div><button class="button primary full" id="reviewButton" disabled>先选择一份文件</button><p class="summary-note" id="summaryNote">金额按文件内容和打印规格计算。<br>确认订单前会再核对一次价格。</p></div><p class="under-card">A4 打印 · 每份文件独立起印<br>双面尾页按单面计算</p><a id="adminLink" class="admin-link" href="admin-preview.html">打开本地订单预览 ↗</a></aside>
+  </main>
+  <main class="secondary-view" id="ordersView" hidden><h1>每一份，都有着落</h1><p class="muted">进行中的订单，优先在这里。</p><p class="muted" id="ordersHint"></p><div class="segments order-filters" aria-label="订单筛选"><button data-order-filter="active" class="selected" aria-pressed="true">进行中</button><button data-order-filter="all" aria-pressed="false">全部 / 历史</button></div><div id="ordersContent" aria-live="polite"></div></main>
+  <main class="secondary-view" id="mineView" hidden><h1>我的</h1><img class="profile-icon" src="icons/user.png" alt=""><h2>网页访客</h2><p class="muted" id="visitorHint">当前浏览器保存的本地体验订单</p><div class="menu-list"><button class="text-button" id="mineOrders">查看我的订单 ›</button><button class="text-button" id="minePrices">价目与格式说明 ›</button><button class="text-button" id="mineHelp">使用说明 ›</button><button class="text-button" id="minePrivacy">文件与隐私 ›</button><button class="text-button" id="mineContact">联系店家 ›</button></div></main>
+  <nav class="tab-bar" aria-label="主导航"><button class="tab-item active" data-view="print" aria-current="page"><img src="icons/home-active.png" alt=""><span>打印</span></button><button class="tab-item" data-view="orders"><img src="icons/orders.png" alt=""><span>订单</span></button><button class="tab-item" data-view="mine"><img src="icons/user.png" alt=""><span>我的</span></button></nav>
+  <div class="mobile-checkout" id="mobileCheckout" hidden><div><small>合计</small><strong id="mobileTotal">¥0.00</strong></div><button class="button primary" id="mobileReview" disabled>确认订单</button></div>
+  <dialog id="reviewDialog" aria-labelledby="reviewTitle"><div class="dialog-head"><span class="eyebrow">最后，再看一眼。</span><button class="icon-button" data-close="reviewDialog" aria-label="关闭订单确认">×</button></div><h2 id="reviewTitle">这份订单，确认好了吗？</h2><div id="reviewContent"></div><p id="reviewStatus" class="operation-status" role="status" hidden></p><p id="reviewError" class="error-message" role="alert" hidden></p><div class="dialog-actions"><button class="button secondary" data-close="reviewDialog">再改一下</button><button class="button primary" id="submitOrder">保存本地体验订单</button></div><p class="consent-line">提交即表示同意<button type="button" class="text-button" id="privacyLink">《文件与隐私说明》</button></p></dialog>
+  <dialog id="infoDialog" aria-labelledby="infoTitle"><div class="dialog-head"><h2 id="infoTitle"></h2><button class="icon-button" data-close="infoDialog" aria-label="关闭">×</button></div><div id="infoContent"></div></dialog>
+  <dialog id="resultDialog" aria-labelledby="resultTitle"><div class="dialog-head"><span class="eyebrow">谢谢你，把文件交给 milo。</span><button class="icon-button" data-close="resultDialog" aria-label="关闭订单结果">×</button></div><div class="success-mark" aria-hidden="true">✓</div><h2 id="resultTitle"></h2><div id="resultContent"></div><button class="button primary full" id="newOrder">再准备一份文件</button></dialog>
+  <div id="recoveryPanel" class="recovery-panel" role="status" hidden><p id="recoveryText">上一单还没确认是否提交成功，正在查询…</p><button class="button secondary" id="recoverButton">再查一次</button></div>
+  <div id="undoToast" class="undo-toast" role="status"><span id="undoText"></span><button type="button" class="text-button" id="undoButton">撤销</button></div>
+  <noscript><p class="error-message">请启用浏览器 JavaScript 后使用文件上传和计价功能。</p></noscript>
+</body>
+</html>

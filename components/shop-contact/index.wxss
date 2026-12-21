@@ -1,0 +1,15 @@
+@import "../milo-ui/palette.wxss";
+.contact-overlay { position: fixed; inset: 0; background: var(--milo-backdrop); z-index: 2000; display: flex; align-items: center; justify-content: center; }
+.contact-panel { width: 620rpx; max-height: 84vh; overflow-y: auto; box-sizing: border-box; padding: 36rpx 32rpx; border-radius: 36rpx; background: var(--milo-surface); border: 1rpx solid var(--milo-card-border); color: var(--milo-text); font-size: 28rpx; text-align: center; box-shadow: var(--milo-shadow-card); }
+.contact-title { font-family: var(--milo-serif); font-size: 40rpx; font-weight: 500; margin-bottom: 24rpx; color: var(--milo-text); }
+.contact-card { padding: 24rpx; border-radius: 26rpx; background: var(--milo-sunk); margin-bottom: 20rpx; }
+.contact-label { font-size: 23rpx; color: var(--milo-secondary); letter-spacing: 1rpx; }
+.wechat-id { display: block; margin: 14rpx 0 18rpx; font-family: var(--milo-serif); font-size: 36rpx; font-weight: 500; color: var(--milo-text); word-break: break-all; font-variant-numeric: tabular-nums; }
+.contact-note { color: var(--milo-secondary); font-size: 23rpx; line-height: 1.6; margin: 14rpx 0 0; }
+.friend-qr { display: block; margin: 20rpx auto 8rpx; width: 320rpx; height: 320rpx; border-radius: 24rpx; background: var(--milo-white); border: 1rpx solid var(--milo-card-border); padding: 10rpx; box-sizing: border-box; }
+.contact-panel .contact-button { display: flex; align-items: center; justify-content: center; width: 100%; min-width: 0; height: 84rpx; min-height: 84rpx; line-height: 1; padding: 0 32rpx; font-size: 27rpx; font-weight: 500; border-radius: 999rpx; margin: 14rpx auto 0; box-sizing: border-box; background: var(--milo-surface); color: var(--milo-text); border: 1rpx solid var(--milo-card-border); text-align: center; }
+.contact-panel .contact-button::after { border: 0; }
+.contact-panel .contact-button:active { opacity: 0.85; }
+.contact-panel .contact-copy { background: var(--milo-ink-cta); border-color: var(--milo-ink-cta); color: var(--milo-ink-cta-text); font-weight: 500; }
+.contact-panel .contact-copy.is-copied { background: var(--milo-success-bg); border-color: var(--milo-success-border); color: var(--milo-success); }
+.contact-panel .contact-close { margin-top: 8rpx; background: var(--milo-stone-pill); border-color: var(--milo-card-border); color: var(--milo-text); font-weight: 500; }

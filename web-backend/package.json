@@ -1,0 +1,8 @@
+{
+  "name": "milo-web-backend",
+  "version": "0.1.0",
+  "private": true,
+  "engines": { "node": ">=24" },
+  "scripts": { "start": "node server.cjs", "test": "node --test test/*.test.cjs", "test:containers": "node test/containers.cjs" },
+  "dependencies": { "express": "5.3.0", "multer": "2.5.0", "pdf-lib": "1.17.1", "sharp": "0.35.5" }
+}

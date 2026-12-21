@@ -1,295 +1,194 @@
-<!--pages/home/home.wxml-->
-<view class="container">
-  <!-- 1. Header -->
-  <view class="header">
-    <view class="header-title">milo 的打印小店</view>
-    <view class="header-subtitle">MILO PRINT SHOP</view>
+<page-meta page-style="{{editingFileId || infoSheet || showProfileModal || showFileNotice || showStationSheet || submitSuccessInfo || isSubmitting ? 'overflow:hidden' : ''}}" />
+<import src="../../components/milo-print-flow/templates.wxml" />
+<import src="../../components/milo-order-flow/templates.wxml" />
+<view class="milo with-tabs home {{!hasFiles ? 'home-empty' : 'home-files'}}">
+ <view wx:if="{{previewMode}}" class="notice">体验模式：请使用测试文件。</view>
+ <view wx:if="{{backendError}}" class="error">{{backendError}}<button class="link" bindtap="retryBackendLogin">重试登录</button></view>
+
+ <view class="h-top">
+  <view class="h-status {{shopStatusKnown ? (shopClosed ? 'is-closed' : 'is-open') : ''}}"><view class="h-status-dot" /><text>{{shopStatusKnown ? (shopClosed ? '暂停打印' : '可提交打印') : '状态待确认'}}</text></view>
+  <button class="h-avatar-btn" aria-label="取件身份" bindtap="openProfileModal">
+   <image class="h-avatar-img" src="{{profile.avatarFileID || '/images/user.png'}}" mode="aspectFill" />
+  </button>
+ </view>
+ <shop-contact info="{{shopInfo}}" visible="{{showShopContact}}" bind:close="closeShopContact" />
+ <view wx:if="{{draftError}}" class="error">{{draftError}}</view>
+
+ <block wx:if="{{!hasFiles}}">
+  <view class="h-stage">
+   <view class="h-greeting">
+    <image class="h-mark" src="/images/ui/paper-mark.png" mode="aspectFit" />
+    <text class="h-greeting-text">{{shopClosed ? '小店休息中，暂停打印' : '今天，想打印什么？'}}</text>
+   </view>
+   <view wx:if="{{shopClosed}}" class="h-closed">{{shopStatusKnown ? '恢复营业后即可提交打印' : '上次查询为休息中，请联系店家确认'}}</view>
+
+   <view class="h-composer {{shopClosed ? 'is-closed' : ''}}">
+    <view class="h-composer-head" bindtap="chooseFile">
+     <text class="h-placeholder">从一份文件开始。</text>
+     <text class="h-placeholder-sub">文档 / 图片 / PDF</text>
+    </view>
+    <view class="h-composer-bar">
+     <button class="h-attach-pri" bindtap="chooseFile" disabled="{{!!pendingRequest || isSubmitting}}">＋ 选择文件</button>
+     <button class="h-attach-sec" bindtap="choosePhoto" disabled="{{!!pendingRequest || isSubmitting}}">选照片</button>
+    </view>
+   </view>
   </view>
 
-  <!-- 顶部提示：份数/范围说明 -->
-  <view class="warning-tip">
-    <image src="/images/warning.png" class="tip-warning-icon" mode="aspectFit" />
-    <text>选择份数与打印范围后下单，老板核对范围/页数并核价后，您会收到通知再来付款。</text>
+  <view class="h-guide-wrap">
+   <button class="h-guide-link" bindtap="showPrices">
+    <text class="h-guide-main">价目与打印须知</text>
+    <text class="h-guide-sep">·</text>
+    <text class="h-guide-sub">格式 / 说明</text>
+    <text class="h-guide-arr">›</text>
+   </button>
+  </view>
+ </block>
+
+ <block wx:else>
+  <view class="h-head">
+   <view class="h-title">{{pricePending ? '核对一下文件' : '文件已准备好'}}</view>
+   <view class="h-sub">{{filesProcessingCount > 0 ? '已就绪 ' + filesReadyCount + ' / ' + files.length + ' 份，正在为你准备打印文件' : filesFailedCount > 0 ? '有 ' + filesFailedCount + ' 份文件未就绪，请移除或重试' : '点开预览核对版式，确认规格后一键提交打印'}}</view>
+  </view>
+  <view wx:if="{{shopClosed}}" class="h-closed">{{shopStatusKnown ? '店家休息中，暂停接单' : '上次查询为休息中，请联系店家确认'}}</view>
+
+  <view class="h-label"><text>打印文件 · {{files.length}}</text><view class="h-label-acts"><button class="h-label-action" bindtap="chooseFile" disabled="{{!!pendingRequest || isSubmitting}}">＋ 添加</button><button class="h-label-action" bindtap="choosePhoto" disabled="{{!!pendingRequest || isSubmitting}}">▣ 选照片</button></view></view>
+  <view wx:if="{{files.length >= 2}}" class="h-batch-chips">
+   <text class="h-batch-k">全部</text>
+   <button class="h-bchip {{batchAllBlack ? 'is-on' : ''}}" data-color="0" bindtap="batchSetColor" disabled="{{!!pendingRequest || isSubmitting}}">黑白</button>
+   <button class="h-bchip {{batchAllColor ? 'is-on is-color' : ''}}" data-color="1" bindtap="batchSetColor" disabled="{{!!pendingRequest || isSubmitting}}">彩印</button>
+   <view class="h-bchip-sep" />
+   <button class="h-bchip {{batchAllDouble ? 'is-on' : ''}}" data-duplex="1" bindtap="batchSetDoubleSided" disabled="{{!!pendingRequest || isSubmitting}}">双面</button>
+   <button class="h-bchip {{batchAllSingle ? 'is-on' : ''}}" data-duplex="0" bindtap="batchSetDoubleSided" disabled="{{!!pendingRequest || isSubmitting}}">单面</button>
+  </view>
+  <view class="h-group">
+   <view wx:for="{{files}}" wx:key="id" class="h-file">
+    <view class="h-file-head">
+     <view class="h-doc {{item.stateTone === 'danger' ? 'is-danger' : ''}}"><view class="h-doc-lines" /><text class="h-doc-ext">{{item.extLabel || 'FILE'}}</text></view>
+     <view class="h-file-main" bindtap="previewFile" data-id="{{item.id}}">
+      <text selectable="{{true}}" class="h-file-name">{{item.name}}</text>
+      <view class="h-file-meta"><text class="h-state state-{{item.stateTone || 'ready'}}">{{item.stateLabel || '已就绪'}}</text><text>{{item.detectStatus === 'queued' || item.detectStatus === 'uploading' || item.detectStatus === 'detecting' ? '完成后显示页数与用纸量' : item.detectStatus === 'failed' ? '请检查提示后重试' : (!item.summary || item.summary.selectedPages === null) ? (item.rangeError ? '打印范围需修改' : '页数未知，暂不能提交') : item.summary.selectedPages + ' 页 · ' + item.summary.totalSheets + ' 张纸' + (item.sizeStr ? ' · ' + item.sizeStr : '')}}</text></view>
+      <view wx:if="{{item.evidenceLabel && (!item.detectStatus || item.detectStatus === 'ready')}}" class="h-file-evidence">{{item.evidenceLabel}}</view>
+     </view>
+     <button class="h-remove" bindtap="removeFile" data-id="{{item.id}}" aria-label="移除 {{item.name}}" disabled="{{!!pendingRequest || isSubmitting}}">×</button>
+    </view>
+
+    <view wx:if="{{item.detectStatus === 'queued' || item.detectStatus === 'uploading' || item.detectStatus === 'detecting'}}" class="h-wait">
+     <view class="h-wait-head"><view class="wait-spinner" /><text class="h-wait-title">{{item.waitTitle || (item.detectStatus === 'queued' ? '等待前面的文件处理' : item.detectStatus === 'uploading' ? '正在上传文件' : '正在生成打印 PDF')}}</text><text class="h-wait-time">{{item.waitElapsedShort || (item.detectStatus === 'queued' ? '排队中' : '已等待 0 秒')}}</text></view>
+     <view wx:if="{{item.detectStatus !== 'queued'}}" class="h-wait-track"><view class="h-wait-fill {{item.detectStatus === 'detecting' ? 'is-detecting' : 'is-uploading'}}" style="{{item.detectStatus === 'uploading' && item.uploadPercent !== null && item.uploadPercent !== undefined ? 'transform:scaleX(' + item.uploadPercent / 100 + ')' : ''}}" /></view>
+     <view class="h-wait-hint">{{item.waitHintText || (item.detectStatus === 'queued' ? '文件正在排队处理，轮到后自动开始。' : '请保持页面打开，完成后会自动显示页数与用纸量。')}}</view>
+     <view wx:if="{{item.waitReassureText}}" class="h-wait-hint is-warm">{{item.waitReassureText}}</view>
+    </view>
+
+    <view wx:if="{{item.detectError}}" class="h-file-error"><text class="h-file-error-text">{{item.detectError}}</text><button class="h-retry" bindtap="retryFile" data-id="{{item.id}}" disabled="{{!!pendingRequest}}">重试处理</button><text class="h-file-error-hint">仍失败请移除后重新选择原文件，其他文件会保留。</text></view>
+    <view wx:if="{{(item.rangeError || item.colorError) && !item.detectError}}" class="error">{{item.colorError || item.rangeError}}</view>
+
+    <view wx:if="{{(!item.detectStatus || item.detectStatus === 'ready') && !item.colorSuggestionDismissed && item.colorSuggestionMode}}" class="h-color-tip">
+     <text class="h-color-tip-text">{{item.colorSuggestionMode === 'partial' ? '检测到第 ' + item.colorSuggestion + ' 页含彩图，已建议设为部分彩色' : item.colorSuggestionMode === 'color' ? '检测到本页含彩图，已建议设为彩色打印' : '文件超过 50 页，已跳过自动识别彩页，可点下方手动勾选'}}</text>
+     <view class="h-color-tip-acts">
+      <button wx:if="{{item.colorSuggestionMode === 'partial' || item.colorSuggestionMode === 'color'}}" class="h-tip-btn" bindtap="revertColorSuggestion" data-id="{{item.id}}" disabled="{{!!pendingRequest || isSubmitting}}">{{item.colorSuggestionMode === 'partial' ? '改回全黑白' : '改回黑白'}}</button>
+      <button class="h-tip-btn is-primary" bindtap="dismissColorSuggestion" data-id="{{item.id}}" disabled="{{!!pendingRequest || isSubmitting}}">{{item.colorSuggestionMode === 'skipped' ? '知道了' : '确认采用'}}</button>
+     </view>
+    </view>
+
+    <view wx:if="{{!item.detectStatus || item.detectStatus === 'ready'}}" class="h-file-foot">
+     <button class="h-spec" bindtap="previewFile" data-id="{{item.id}}" disabled="{{!!pendingRequest || isSubmitting}}"><text class="h-spec-text">{{item.colorLabel || (item.color ? '彩色' : '黑白')}} · {{item.sideLabel || (item.doubleSided ? '双面' : '单面')}} · {{item.copies}} 份 · {{item.printRange || '全部页码'}}</text><text class="h-spec-caret">预览与选页 ›</text></button>
+     <text class="h-file-price {{item.pricePending ? 'is-pending' : ''}}">{{item.pricePending ? '页数未知' : '¥' + item.priceStr}}</text>
+    </view>
+   </view>
   </view>
 
-  <!-- 店主休息提示（老板在网页后台切换「休息中」时出现） -->
-  <view wx:if="{{shopClosed}}" class="closed-tip">
-    <text>😴 店主休息中，暂停接单，请稍后再来</text>
+  <view class="h-label"><text>取件方式</text></view>
+  <view class="h-group h-delivery">
+   <view class="segments h-seg">
+    <button class="{{pickupMode === 'pickup' ? 'selected' : ''}}" bindtap="selectPickupMode" data-mode="pickup" disabled="{{!!pendingRequest || isSubmitting}}">自取</button>
+    <button class="{{pickupMode === 'delivery' ? 'selected' : ''}}" bindtap="selectPickupMode" data-mode="delivery" disabled="{{!!pendingRequest || isSubmitting}}">宿舍配送</button>
+   </view>
+   <view class="h-delivery-note">{{pickupMode === 'pickup' ? '自取免费 · 凭 6 位取件码到自取地点领取' : (deliveryNote || '宿舍配送参考费 ¥1.00，满 ¥10.00 免配送费。')}}</view>
+   <view wx:if="{{pickupMode === 'delivery'}}" class="h-fields">
+    <view class="h-field"><text class="h-field-label">楼栋 / 房间</text><input class="h-input" value="{{address}}" placeholder="填写楼栋和房间" bindinput="inputAddress" maxlength="100" disabled="{{!!pendingRequest || isSubmitting}}" /></view>
+    <view class="h-field"><text class="h-field-label">联系电话</text><input class="h-input" type="number" value="{{phone}}" placeholder="11 位手机号" bindinput="inputPhone" maxlength="11" disabled="{{!!pendingRequest || isSubmitting}}" /></view>
+   </view>
+   <picker range="{{timeSlots}}" range-key="label" bindchange="changeTime" disabled="{{!!pendingRequest || isSubmitting}}"><view class="h-row"><view class="h-row-copy"><text class="h-row-k">期望时间（选填）</text><text class="h-row-sub">默认尽快打印，需要预约再选</text></view><text class="h-row-v">{{selectedTimeLabel || '尽快打印'}}</text><text class="h-row-arrow">›</text></view></picker>
+   <view class="h-field h-remark-field"><text class="h-field-label">备注（选填）</text><input class="h-input" value="{{remark}}" placeholder="如需装订、加急等可留句话" bindinput="inputRemark" maxlength="200" disabled="{{!!pendingRequest || isSubmitting}}" /></view>
+   <view class="error" wx:if="{{appointmentError}}">{{appointmentError}}</view>
   </view>
 
-  <!-- 顾客身份卡：自取订单老板靠头像昵称认人 -->
-  <view class="profile-bar" bindtap="openProfileModal">
-    <image class="profile-avatar" src="{{profile.avatarFileID || '/images/user.png'}}" mode="aspectFill" />
-    <view class="profile-info">
-      <view class="profile-name">{{profile.nickname || '设置头像和昵称'}}</view>
-      <view class="profile-desc">{{profile.nickname ? '点击可修改 · 自取时老板靠昵称认人' : '首次使用建议设置，自取时老板靠昵称认人'}}</view>
-    </view>
+  <view class="h-fine"><text>黑白 ¥0.30/张 · 彩印 ¥0.40/张 · 自动附防混纸封面页</text><button class="h-fine-link" bindtap="showPrices">参考价目</button></view>
+ </block>
+
+ <view wx:if="{{pendingRequest && !pendingSubmitting}}" class="h-bar is-recovery" role="status">
+  <view class="h-rec-head">
+   <view class="h-rec-dot" />
+   <text class="h-rec-title">{{pendingRequest.state === 'not_found' ? '上一单未送达，可直接重提或返回修改' : pendingRequest.state === 'failed' ? '上一单提交失败，可返回修改后重提' : pendingRequest.state === 'processing' ? '上一单正在处理，稍后查一下状态' : '刚才网络中断，不确定是否已提交成功'}}</text>
   </view>
-
-  <!-- 2. 空状态或文件列表 -->
-  <block wx:if="{{files.length === 0}}">
-    <view class="empty-card card-enter">
-      <view class="empty-icon-wrapper">
-        <image src="/images/upload.png" class="empty-icon-img" mode="aspectFit" />
-      </view>
-      <view class="empty-text">
-        <view class="empty-title">准备好打印了吗？</view>
-        <view class="empty-desc">支持 PDF、Word、及图片文件</view>
-        <view class="empty-desc">下单后老板核价确认，核价成功后会通知您付款</view>
-      </view>
-      <button class="xiaomi-btn upload-btn" bindtap="chooseFile" disabled="{{isParsing}}">
-        <text wx:if="{{isParsing}}">正在解析...</text>
-        <text wx:else>立即上传文件</text>
-      </button>
-    </view>
-
-    <!-- 计价说明（空状态常驻显示，紧跟上传按钮下方） -->
-    <view class="price-tips card-enter" style="animation-delay: 120ms;">
-      <view class="tips-card">
-        <view class="tips-header">
-          <image src="/images/info.png" class="info-icon" mode="aspectFit" />
-          <text>计价细则</text>
-        </view>
-        <view class="tips-content">
-          <text>黑白: 单面 ¥0.25 | 双面 ¥0.40/张</text>
-          <text>彩色: 单面 ¥0.50 | 双面 ¥0.80/张</text>
-        </view>
-      </view>
-    </view>
-  </block>
-
-  <block wx:else>
-    <!-- 文件列表 -->
-    <view class="file-list">
-      <view class="file-item apple-card card-enter" style="animation-delay: {{(index < 6 ? index : 6) * 70}}ms;" wx:for="{{files}}" wx:key="id">
-        <view class="file-row">
-          <!-- 文件图标 / 缩略图（仅此区域可触发预览） -->
-          <view class="file-icon-wrapper" bindtap="previewFile" data-id="{{item.id}}">
-            <image wx:if="{{item.isImage}}" src="{{item.path}}" class="file-thumb" mode="aspectFill" />
-            <block wx:else>
-              <image src="/images/file.png" class="file-icon-img" mode="aspectFit" />
-              <view wx:if="{{item.typeBadge}}" class="file-type-badge badge-{{item.badgeClass}}">{{item.typeBadge}}</view>
-            </block>
-            <view wx:if="{{item.isEstimated}}" class="file-warning-dot">
-              <image src="/images/warning.png" class="warning-icon" mode="aspectFit" />
-            </view>
-          </view>
-
-          <!-- 文件详情 -->
-          <view class="file-details">
-            <view class="file-name">{{item.name}}</view>
-
-            <!-- 份数控制 -->
-            <view class="pages-control">
-              <view class="page-btn" data-id="{{item.id}}" data-action="minus" catchtap="updateFileCopies">-</view>
-              <input class="page-input" type="number" value="{{item.copies}}" data-id="{{item.id}}" bindinput="inputFileCopies" bindblur="blurFileCopies" />
-              <view class="page-btn" data-id="{{item.id}}" data-action="plus" catchtap="updateFileCopies">+</view>
-              <text class="pages-label">份</text>
-            </view>
-
-            <!-- 打印范围 -->
-            <view class="range-control">
-              <text class="range-label">打印范围</text>
-              <input class="range-input" placeholder="留空=全部，如 1-3,5" value="{{item.printRange}}" data-id="{{item.id}}" bindinput="inputPrintRange" maxlength="30" />
-              <text wx:if="{{item.rangeError}}" class="range-error">{{item.rangeError}}</text>
-              <text wx:elif="{{item.printRange && item.printRange.trim()}}" class="range-hint">实际打印 {{item.printPages}} 页</text>
-            </view>
-
-            <!-- 选项按钮 -->
-            <view class="file-options">
-              <view class="option-toggle {{item.color ? 'active' : ''}}" data-id="{{item.id}}" catchtap="toggleColor">
-                <view class="option-icon">C</view>
-                <text>彩色</text>
-                <view class="option-dot {{item.color ? 'dot-active' : ''}}"></view>
-              </view>
-              <view class="option-toggle {{item.doubleSided ? 'active' : ''}}" data-id="{{item.id}}" catchtap="toggleDoubleSided">
-                <view class="option-icon">D</view>
-                <text>双面</text>
-                <view class="option-dot {{item.doubleSided ? 'dot-active' : ''}}"></view>
-              </view>
-            </view>
-          </view>
-
-          <!-- 价格和删除 -->
-          <view class="file-right">
-            <view class="remove-btn" data-id="{{item.id}}" catchtap="removeFile">
-              <image src="/images/close.png" class="close-icon" mode="aspectFit" />
-            </view>
-            <view class="price price-anim-{{item.bumpAnim}}">{{item.pricePending ? '待核款' : '¥' + item.price}}</view>
-          </view>
-        </view>
-      </view>
-
-      <!-- 继续添加 -->
-      <view class="add-more-btn" bindtap="chooseFile">
-        <image src="/images/plus.png" class="plus-icon" mode="aspectFit" />
-        <text>继续添加文件</text>
-      </view>
-    </view>
-
-    <!-- 3. 取件方式 -->
-    <view class="delivery-section">
-      <view class="pickup-cards">
-        <!-- 配送 -->
-        <view class="pickup-card apple-card {{pickupMode === 'delivery' ? 'pickup-active' : ''}}" bindtap="selectPickupMode" data-mode="delivery">
-          <view class="pickup-icon-wrapper {{pickupMode === 'delivery' ? 'pickup-icon-active' : ''}}">
-            <image src="/images/truck.png" class="pickup-icon" mode="aspectFit" />
-          </view>
-          <view class="pickup-label">配送</view>
-          <view class="pickup-desc">满 ¥10 免运费</view>
-          <view class="pickup-check {{pickupMode === 'delivery' ? 'check-active' : ''}}">
-            <view wx:if="{{pickupMode === 'delivery'}}" class="check-dot"></view>
-          </view>
-        </view>
-        <!-- 自取 -->
-        <view class="pickup-card apple-card {{pickupMode === 'pickup' ? 'pickup-active' : ''}}" bindtap="selectPickupMode" data-mode="pickup">
-          <view class="pickup-icon-wrapper {{pickupMode === 'pickup' ? 'pickup-icon-active' : ''}}">
-            <image src="/images/package.png" class="pickup-icon" mode="aspectFit" />
-          </view>
-          <view class="pickup-label">自取</view>
-          <view class="pickup-desc">免费，到店取件</view>
-          <view class="pickup-check {{pickupMode === 'pickup' ? 'check-active' : ''}}">
-            <view wx:if="{{pickupMode === 'pickup'}}" class="check-dot"></view>
-          </view>
-        </view>
-      </view>
-
-      <!-- 配送信息（选了配送后出现，必填） -->
-      <view wx:if="{{pickupMode === 'delivery'}}" class="address-section">
-        <view class="address-header">
-          <image src="/images/truck.png" class="address-icon" mode="aspectFit" />
-          <text>配送信息</text>
-          <text class="address-required">必填</text>
-        </view>
-        <input class="address-input" placeholder="楼栋 / 宿舍号，如：3栋 502" value="{{address}}" bindinput="inputAddress" maxlength="50" />
-        <input class="address-input" type="number" placeholder="手机号，送到时方便联系你" value="{{phone}}" bindinput="inputPhone" maxlength="11" />
-      </view>
-
-      <!-- 时间选择（选了配送或自取后出现） -->
-      <view wx:if="{{pickupMode}}" class="time-section">
-        <view class="time-header">
-          <image src="/images/clock.png" class="time-header-icon" mode="aspectFit" />
-          <text>{{pickupMode === 'delivery' ? '选择配送时间' : '选择自取时间'}}</text>
-        </view>
-        <scroll-view scroll-x class="time-scroll">
-          <view class="time-list">
-            <view
-              wx:for="{{timeSlots}}"
-              wx:key="value"
-              class="time-slot {{item.disabled ? 'time-disabled' : ''}} {{selectedTime === item.value ? 'time-selected' : ''}}"
-              data-value="{{item.value}}"
-              data-disabled="{{item.disabled}}"
-              bindtap="selectTime"
-            >
-              {{item.label}}
-            </view>
-          </view>
-        </scroll-view>
-        <view class="time-tip">可不选时间；可预约今天至大后天每天 8:00-21:00 的整点</view>
-      </view>
-
-      <!-- 计价说明 -->
-      <view class="price-tips">
-        <view class="tips-card">
-          <view class="tips-header">
-            <image src="/images/info.png" class="info-icon" mode="aspectFit" />
-            <text>计价细则</text>
-          </view>
-          <view class="tips-content">
-            <text>黑白: 单面 ¥0.25 | 双面 ¥0.40/张</text>
-            <text>彩色: 单面 ¥0.50 | 双面 ¥0.80/张</text>
-          </view>
-        </view>
-      </view>
-
-      <!-- 备注 -->
-      <view class="remark-section">
-        <view class="remark-header">
-          <image src="/images/info.png" class="remark-icon" mode="aspectFit" />
-          <text class="remark-title">备注</text>
-          <text class="remark-optional">选填</text>
-        </view>
-        <textarea
-          class="remark-input"
-          placeholder="如有特殊要求请备注，如：用A3纸、彩色封面等"
-          placeholder-class="remark-placeholder"
-          value="{{remark}}"
-          bindinput="inputRemark"
-          maxlength="200"
-          auto-height
-        />
-        <view class="remark-count">{{remark.length}}/200</view>
-      </view>
-    </view>
-
-    <!-- 4. 底部结算栏 -->
-    <view class="checkout-bar glass-morphism">
-      <view class="checkout-left">
-        <view class="checkout-label">
-          <text>应付合计</text>
-          <view wx:if="{{pickupMode === 'delivery' && subtotal >= 10}}" class="free-badge">运费免除</view>
-          <view wx:if="{{pickupMode}}" class="pickup-tag">{{pickupMode === 'delivery' ? '配送' : '自取'}}{{selectedTime ? ' · ' + selectedTime : ''}}</view>
-        </view>
-        <view class="checkout-price price-anim-{{totalBump}}">{{pricePending ? '待核款' : '¥' + totalPrice}}</view>
-      </view>
-      <button class="xiaomi-btn checkout-btn" bindtap="handleOrder" disabled="{{isSubmitting}}">
-        <text wx:if="{{isSubmitting}}">处理中</text>
-        <text wx:else>确认下单</text>
-      </button>
-    </view>
-
-    <!-- 底部留白，避免被 tab bar 遮挡 -->
-    <view class="bottom-spacer"></view>
-  </block>
-
-  <!-- 6. 头像昵称设置弹窗（微信头像昵称填写能力） -->
-  <view wx:if="{{showProfileModal}}" class="modal-overlay" bindtap="closeProfileModal">
-    <view class="modal-content profile-modal" catchtap="preventBubble">
-      <view class="modal-title">设置头像和昵称</view>
-      <view class="modal-desc">自取订单时老板靠昵称认人</view>
-      <button class="avatar-choose-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
-        <image class="avatar-preview" src="{{tempAvatarPath || profile.avatarFileID || '/images/user.png'}}" mode="aspectFill" />
-        <view class="avatar-choose-tip">点击选择头像</view>
-      </button>
-      <input class="nickname-input" type="nickname" placeholder="填昵称（键盘会建议微信昵称）" placeholder-class="nickname-placeholder" value="{{nicknameInput}}" bindinput="onNicknameInput" bindblur="onNicknameInput" maxlength="20" />
-      <button class="xiaomi-btn modal-btn" bindtap="saveProfile" disabled="{{savingProfile}}">
-        <text wx:if="{{savingProfile}}">保存中...</text>
-        <text wx:else>保存</text>
-      </button>
-      <view class="modal-cancel" bindtap="closeProfileModal">取消</view>
-    </view>
+  <text class="h-rec-sub">{{requestMessage || (pendingRequest.state === 'not_found' ? '后台未收到记录，不会重复下单 · 文件已保留' : pendingRequest.state === 'failed' ? '当前文件和规格已为你保留' : '先点下方查一下，避免重复打印')}}</text>
+  <view class="h-rec-btns">
+   <button wx:if="{{pendingRequest.state === 'not_found' || pendingRequest.state === 'failed'}}" class="h-rec-sec" bindtap="editFailedRequest" disabled="{{isSubmitting}}">返回修改</button>
+   <button wx:if="{{pendingRequest.state === 'not_found'}}" class="h-rec-pri" bindtap="retryRequest" disabled="{{isSubmitting}}">{{isSubmitting ? '提交中…' : '重新提交'}}</button>
+   <button wx:else class="{{pendingRequest.state === 'failed' ? 'h-rec-sec' : 'h-rec-pri'}}" bindtap="recoverRequest" disabled="{{isSubmitting}}">{{isSubmitting ? '查询中…' : (pendingRequest.state === 'failed' ? '再查一次' : '查一下是否成功')}}</button>
   </view>
+ </view>
+ <view wx:elif="{{hasFiles}}" class="h-bar">
+  <view class="h-bar-total"><text class="h-bar-k">共 {{files.length}} 份 · {{totalSheets}} 张纸{{pickupMode === 'delivery' && deliveryFee > 0 ? ' · 含配送 ¥' + deliveryFeeStr : ''}}</text><text class="h-bar-v">{{pricePending ? '核验中…' : '约 ¥' + totalPriceStr}}</text></view>
+  <button class="h-bar-btn" bindtap="handleOrder" disabled="{{pricePending || isSubmitting || !!pendingRequest || shopClosed}}">{{shopClosed ? '暂停打印' : pendingSubmitting ? '正在提交…' : isSubmitting ? '提交中…' : filesProcessingCount > 0 ? '文件处理中…' : filesFailedCount > 0 ? '请先处理异常文件' : '提交打印'}}</button>
+ </view>
+ <view wx:if="{{undoFileName}}" class="undo-bar {{hasFiles ? '' : 'no-checkout'}}" role="status"><text class="undo-text">已移除 {{undoFileName}}</text><button class="undo-btn" bindtap="undoRemove">撤销</button></view>
 
-  <!-- 5. 支付弹窗 -->
-  <view wx:if="{{showPaymentModal}}" class="modal-overlay" bindtap="closePaymentModal">
-    <view class="modal-content" catchtap="preventBubble">
-      <view class="modal-icon-success">
-        <image src="/images/success.png" class="success-icon" mode="aspectFit" />
-      </view>
-      <view class="modal-title">订单已就绪</view>
+ <block wx:for="{{files}}" wx:key="id">
+  <view wx:if="{{editingFileId === item.id}}" class="overlay" bindtap="closeSpecs"><view class="panel specs-panel" catchtap="preventBubble">
+   <view class="sheet-head"><view class="section-title">这份文件，怎么打印？</view><button class="link" bindtap="closeSpecs" aria-label="关闭打印规格">关闭</button></view><scroll-view scroll-y class="spec-body"><text class="file-name">{{item.name}}</text>
+   <view class="field"><text class="field-label">打印颜色</text><view class="segments segments-3"><button class="{{!item.color && !item.partialColor ? 'selected' : ''}}" data-id="{{item.id}}" data-mode="black" bindtap="setColorMode" disabled="{{!!pendingRequest}}">黑白</button><button class="{{item.color ? 'selected' : ''}}" data-id="{{item.id}}" data-mode="color" bindtap="setColorMode" disabled="{{!!pendingRequest}}">全部彩色</button><button wx:if="{{partialColorSupported}}" class="{{item.partialColor && !item.color ? 'selected' : ''}}" data-id="{{item.id}}" data-mode="partial" bindtap="setColorMode" disabled="{{!!pendingRequest}}">部分彩色</button></view></view>
+   <view wx:if="{{item.partialColor && !item.color}}" class="field"><text class="field-label">彩色页码</text><input value="{{item.colorPages}}" data-id="{{item.id}}" placeholder="如 3,7-8；其余页黑白" bindinput="inputColorPages" maxlength="100" disabled="{{!!pendingRequest}}" /><view class="error" wx:if="{{item.colorError}}">{{item.colorError}}</view><view class="hint">整份文件一次打完，页序和双面不受影响。</view></view>
+   <view class="row"><text class="row-label">打印方式</text><view class="segments segments-3"><button class="{{item.sideMode === 'duplex' ? 'selected' : ''}}" data-id="{{item.id}}" data-mode="duplex" bindtap="setSideMode" disabled="{{!!pendingRequest}}">双面</button><button class="{{item.sideMode === 'single' ? 'selected' : ''}}" data-id="{{item.id}}" data-mode="single" bindtap="setSideMode" disabled="{{!!pendingRequest}}">单面</button><button class="{{item.sideMode === 'partial' ? 'selected' : ''}}" data-id="{{item.id}}" data-mode="partial" bindtap="setSideMode" disabled="{{!!pendingRequest}}">部分单面</button></view></view>
+   <view wx:if="{{item.sideMode === 'partial'}}" class="field"><text class="field-label">单面页码</text><input value="{{item.singleSidedPages}}" data-id="{{item.id}}" placeholder="如 1 或 1,6；其余页双面" bindinput="inputSingleSidedPages" maxlength="100" disabled="{{!!pendingRequest}}" /><view class="error" wx:if="{{item.sideError}}">{{item.sideError}}</view><view class="hint">单面页独占一张纸、背面留白，其余页两两双面；也可在预览里逐页点选。</view></view>
+   <view class="row"><text>份数</text><view class="stepper"><button data-id="{{item.id}}" data-action="minus" bindtap="updateFileCopies" disabled="{{item.copies <= 1 || !!pendingRequest}}">−</button><input type="number" value="{{item.copies}}" data-id="{{item.id}}" bindinput="inputFileCopies" bindblur="blurFileCopies" disabled="{{!!pendingRequest}}" /><button data-id="{{item.id}}" data-action="plus" bindtap="updateFileCopies" disabled="{{item.copies >= 999 || !!pendingRequest}}">+</button></view></view>
+   <view class="field"><text class="field-label">打印范围</text><input value="{{item.printRange}}" data-id="{{item.id}}" placeholder="全部打印，或填写 1-3,5" bindinput="inputPrintRange" maxlength="100" disabled="{{!!pendingRequest}}" /><view class="error" wx:if="{{item.rangeError && !item.colorError && !item.sideError}}">{{item.rangeError}}</view></view>
+   <view class="hint">A4 纸，每份文件单独起印。</view>
+   </scroll-view><view class="sheet-actions"><view class="row"><text>参考费用（{{item.summary ? item.summary.totalSheets + ' 张纸' : '—'}}）</text><text class="price">{{item.pricePending ? '—' : '¥' + item.priceStr}}</text></view><button class="primary" bindtap="closeSpecs">完成</button></view>
+  </view></view>
+ </block>
 
-      <block wx:if="{{pricePending}}">
-        <view class="modal-desc">订单已提交！金额待老板打开文件核款后确认。</view>
-        <view class="modal-desc">确认后请在「我的订单」查看最终金额，再扫码转账。</view>
-      </block>
-      <block wx:else>
-        <view class="modal-desc">请扫码转账 ¥{{paidAmount}}</view>
-        <view class="modal-adjusted">转账请备注 #{{payNoteId}}（方便老板对账）</view>
-        <view wx:if="{{priceAdjusted}}" class="modal-adjusted">已按文件实际页数核价</view>
-        <view class="modal-desc">完成后点击按钮，剩下的交给我们。</view>
-
-        <view class="qr-section">
-          <view class="qr-placeholder">
-            <image src="/images/qrcode{{payQrIndex}}.png" class="qr-image" mode="aspectFit" />
-            <view class="qr-shine"></view>
-          </view>
-          <view class="qr-tip">请使用微信扫描转账</view>
-        </view>
-      </block>
-
-      <button class="xiaomi-btn modal-btn" bindtap="goToOrders">查看进度</button>
-      <view class="modal-cancel" bindtap="closePaymentModal">以后再说</view>
+ <template is="profile-form" data="{{showProfileModal,tempAvatarPath,profile,nicknameInput,phoneInput,phoneValid,authAgreed,authError,savingProfile,showProfileModalClosing}}" />
+ <template is="info-sheet" data="{{infoSheet,infoSheetClosing,priceRows}}" />
+ <view wx:if="{{showFileNotice}}" class="file-notice-overlay" catchtap="preventBubble">
+  <view class="file-notice-card" role="dialog" aria-modal="true" aria-label="打印前请核对文件" catchtap="preventBubble">
+   <view class="file-notice-title">打印前请核对文件</view>
+   <view class="file-notice-list">
+    <view class="file-notice-item">
+     <view class="file-notice-dot" />
+     <text class="file-notice-text">Word、Excel、PPT 和图片上传后会自动转为打印 PDF；直接上传 PDF 原件则仅核验页数，不作转换。</text>
     </view>
+    <view class="file-notice-item">
+     <view class="file-notice-dot" />
+     <text class="file-notice-text">请务必打开预览仔细核对排版、字体和页数，确认无误再下单；因文件格式或转换排版有误导致的打印偏差，需自行承担。</text>
+    </view>
+   </view>
+   <view class="file-notice-mute" bindtap="toggleFileNoticeMute">
+    <view class="file-notice-check {{fileNoticeMuted ? 'is-checked' : ''}}">{{fileNoticeMuted ? '✓' : ''}}</view>
+    <text class="file-notice-mute-text">下次进入不再自动提示</text>
+   </view>
+   <button class="file-notice-btn" bindtap="confirmFileNotice">我知道了</button>
   </view>
-
+ </view>
+ <view wx:if="{{submitSuccessInfo}}" class="submit-ok-overlay" catchtap="preventBubble">
+  <view class="submit-ok-card" role="dialog" aria-modal="true" aria-label="提交成功" catchtap="preventBubble">
+   <view class="submit-ok-head"><view class="submit-ok-icon">✓</view><view class="submit-ok-title">提交成功</view></view>
+   <view class="submit-ok-desc">取件码 <text class="submit-ok-code" data-code="{{submitSuccessInfo.orderIdShort}}" bindtap="copySubmitCode">#{{submitSuccessInfo.orderIdShort}}</text>{{submitSuccessInfo.printerName ? ' · 由 ' + submitSuccessInfo.printerName + ' 出纸，印好后会通知你' : ' · 印好后会通知你'}}</view>
+   <view class="submit-ok-body">
+    <view class="submit-ok-subcap">{{submitSuccessInfo.contacts.length > 1 ? '两位打印员均可联系，报取件码即可' : '报取件码即可联系打印员'}}</view>
+    <template is="mgr-mini-list" data="{{contacts: submitSuccessInfo.contacts}}" />
+   </view>
+   <view class="submit-ok-acts">
+    <button class="submit-ok-sec" bindtap="closeSubmitSuccess">返回首页</button>
+    <button class="submit-ok-pri" bindtap="viewSubmittedOrder">查看订单</button>
+   </view>
+  </view>
+ </view>
+ <view wx:if="{{isSubmitting}}" class="submit-loading-overlay" catchtap="preventBubble">
+  <view class="submit-loading-card" role="status" aria-live="polite" catchtap="preventBubble">
+   <view class="submit-loading-spin"><view class="wait-spinner" /></view>
+   <text class="submit-loading-title">{{pendingRequest && !pendingSubmitting ? '正在确认提交结果…' : '正在提交打印…'}}</text>
+   <text class="submit-loading-desc">{{pendingRequest && !pendingSubmitting ? '正在向服务端核对上一单状态，请稍候。' : '正在核验 ' + files.length + ' 份文件并生成打印任务，请勿关闭页面。'}}</text>
+  </view>
+ </view>
 </view>

@@ -1,0 +1,261 @@
+<page-meta page-style="{{fullOpen || editorOpen ? 'overflow:hidden' : ''}}" />
+<view class="milo with-tabs suoyin">
+
+  <!-- 01 要缩印的文字 -->
+  <view class="sy-card">
+    <view class="sy-head">
+      <text class="sy-title">要缩印的文字</text>
+      <view class="sy-headtools">
+        <text class="sy-counter {{overLimit ? 'is-over' : ''}}">{{charCount}} / {{maxCharsText}}</text>
+        <button wx:if="{{hasRawText}}" class="sy-fit-btn sy-clear-btn" bindtap="onClearText">清空</button>
+        <button class="sy-fit-btn" bindtap="onOpenEditor">放大编辑</button>
+      </view>
+    </view>
+    <textarea
+      wx:if="{{!editorOpen && !fullOpen}}"
+      class="sy-textarea"
+      value="{{text}}"
+      maxlength="-1"
+      placeholder="把笔记、背诵稿或复习资料粘贴到这里，自动密排进 A4。"
+      placeholder-class="sy-placeholder"
+      show-confirm-bar="{{false}}"
+      cursor-spacing="24"
+      adjust-position="{{true}}"
+      bindinput="onInput"
+    ></textarea>
+    <view wx:else class="sy-textarea sy-textarea-placeholder"></view>
+    <view class="sy-editor-foot">
+      <button class="sy-import" bindtap="onChooseFile" disabled="{{importing}}">从微信导入</button>
+      <text class="sy-import-note">.docx / .txt / .md，10 MB 以内</text>
+    </view>
+    <view class="sy-alert" wx:if="{{alert}}">
+      <text class="sy-alert-text">{{alert}}</text>
+      <text class="sy-alert-close" bindtap="onDismissAlert">×</text>
+    </view>
+  </view>
+
+  <!-- 02 预览 -->
+  <view class="sy-card">
+    <view class="sy-head">
+      <text class="sy-title">预览</text>
+      <text class="sy-summary" wx:if="{{hasText && pageCount > 0}}">{{pageSummary}}</text>
+    </view>
+
+    <view class="sy-toolbar" wx:if="{{hasText && pageCount > 0}}">
+      <view class="sy-pagenav">
+        <button class="sy-nav-btn" bindtap="onPrevPage" disabled="{{currentPage <= 1}}">‹</button>
+        <text class="sy-page-indicator">{{pageIndicator}}</text>
+        <button class="sy-nav-btn" bindtap="onNextPage" disabled="{{currentPage >= pageCount}}">›</button>
+      </view>
+      <view class="sy-zoomrow">
+        <button class="sy-nav-btn" bindtap="onZoomOut" disabled="{{!canZoomOut}}">−</button>
+        <text class="sy-zoom-val">{{zoomPercent}}</text>
+        <button class="sy-nav-btn" bindtap="onZoomIn" disabled="{{!canZoomIn}}">＋</button>
+        <button class="sy-fit-btn" bindtap="onZoomFit">适应宽度</button>
+        <button class="sy-fit-btn" bindtap="onOpenFull">放大</button>
+      </view>
+    </view>
+
+    <view class="sy-preview">
+      <view wx:if="{{overLimit}}" class="notice-box is-warning">文字超过 6 万字，先删减一些，再继续排版。</view>
+
+      <view wx:elif="{{rendering && !hasText}}" class="sy-state">
+        <view class="wait-spinner sy-state-spinner"></view>
+        <text class="sy-state-title">正在排版…</text>
+      </view>
+
+      <view wx:elif="{{error}}" class="sy-state">
+        <text class="sy-state-title">排版没有完成</text>
+        <text class="sy-state-desc">{{error}}</text>
+        <button class="sy-retry" bindtap="onRetry">重新排版</button>
+      </view>
+
+      <view wx:elif="{{!hasText}}" class="sy-state">
+        <view class="sy-empty-sheet">
+          <view class="sy-empty-col"></view>
+          <view class="sy-empty-col"></view>
+          <view class="sy-empty-col"></view>
+          <view class="sy-empty-col"></view>
+          <view class="sy-empty-col"></view>
+          <view class="sy-empty-col"></view>
+        </view>
+        <text class="sy-state-title">还没有文字</text>
+        <text class="sy-state-desc">贴入文字，或从微信导入文件，这里会实时排成 A4。</text>
+      </view>
+
+      <block wx:else>
+        <view class="sy-stage-wrap" bindtap="onOpenFull">
+          <scroll-view class="sy-canvas-scroll" scroll-x="{{true}}" style="height: {{scrollerH}}px;">
+            <view class="sy-canvas-inner" style="width: {{innerW}}px; height: {{scrollerH}}px;">
+              <view class="sy-stage" style="width: {{stageW}}px; height: {{stageH}}px;">
+                <canvas
+                  type="2d"
+                  id="previewCanvas"
+                  class="sy-canvas"
+                  style="width: {{pageW}}px; height: {{pageH}}px; transform: scale({{zoom}});"
+                ></canvas>
+              </view>
+            </view>
+          </scroll-view>
+          <view class="sy-render-badge" wx:if="{{rendering}}">
+            <view class="wait-spinner sy-badge-spinner"></view>
+            <text>排版中…</text>
+          </view>
+        </view>
+      </block>
+
+      <view class="sy-note" wx:if="{{hasText && resultNote}}">{{resultNote}}</view>
+    </view>
+  </view>
+
+  <!-- 03 排版参数 -->
+  <view class="sy-card">
+    <view class="sy-head">
+      <text class="sy-title">排版参数</text>
+    </view>
+
+    <view class="sy-switch-row" bindtap="onAutoFitToggle">
+      <view class="sy-switch-copy">
+        <text class="sy-switch-title">压到一页</text>
+        <text class="sy-switch-desc">保持栏数和边距，自动缩小字号，最小 3 pt。</text>
+      </view>
+      <view class="sy-switch {{autoFit ? 'is-on' : ''}}" aria-role="switch" aria-checked="{{autoFit}}">
+        <view class="sy-switch-thumb"></view>
+      </view>
+    </view>
+
+    <view class="sy-param">
+      <text class="sy-param-label">栏数</text>
+      <view class="sy-chips">
+        <button
+          wx:for="{{colsChoices}}"
+          wx:key="*this"
+          class="sy-chip {{baseCols === item ? 'is-on' : ''}}"
+          data-n="{{item}}"
+          bindtap="onTapCols"
+        >{{item}}</button>
+      </view>
+    </view>
+
+    <view class="sy-param">
+      <view class="sy-param-side">
+        <text class="sy-param-label">字号</text>
+        <text class="sy-param-auto" wx:if="{{autoFit}}">压到一页自动调</text>
+      </view>
+      <view class="sy-stepper">
+        <button class="sy-step-btn" data-key="fs" data-dir="minus" bindtap="onStepTap" disabled="{{autoFit}}">−</button>
+        <text class="sy-step-val">{{fsLabel}}<text class="sy-step-unit">pt</text></text>
+        <button class="sy-step-btn" data-key="fs" data-dir="plus" bindtap="onStepTap" disabled="{{autoFit}}">＋</button>
+      </view>
+    </view>
+
+    <view class="sy-param">
+      <view class="sy-param-side">
+        <text class="sy-param-label">行距</text>
+        <text class="sy-param-auto" wx:if="{{autoFit}}">压到一页自动调</text>
+      </view>
+      <view class="sy-stepper">
+        <button class="sy-step-btn" data-key="lh" data-dir="minus" bindtap="onStepTap" disabled="{{autoFit || lhAtMin}}">−</button>
+        <text class="sy-step-val">{{lhLabel}}<text class="sy-step-unit">pt</text></text>
+        <button class="sy-step-btn" data-key="lh" data-dir="plus" bindtap="onStepTap" disabled="{{autoFit}}">＋</button>
+      </view>
+    </view>
+
+    <view class="sy-param">
+      <view class="sy-param-side">
+        <text class="sy-param-label">页边距</text>
+      </view>
+      <view class="sy-stepper">
+        <button class="sy-step-btn" data-key="margin" data-dir="minus" bindtap="onStepTap">−</button>
+        <text class="sy-step-val">{{marginLabel}}<text class="sy-step-unit">cm</text></text>
+        <button class="sy-step-btn" data-key="margin" data-dir="plus" bindtap="onStepTap">＋</button>
+      </view>
+    </view>
+
+    <view class="sy-param">
+      <view class="sy-param-side">
+        <text class="sy-param-label">栏间距</text>
+      </view>
+      <view class="sy-stepper">
+        <button class="sy-step-btn" data-key="gap" data-dir="minus" bindtap="onStepTap">−</button>
+        <text class="sy-step-val">{{gapLabel}}<text class="sy-step-unit">字符</text></text>
+        <button class="sy-step-btn" data-key="gap" data-dir="plus" bindtap="onStepTap">＋</button>
+      </view>
+    </view>
+
+    <view class="sy-footnote">字号是 Word 磅值，5 pt 不是中文「五号」。调大字号时行距会自动跟着抬高，避免字行重叠。可导出 Word 自行打印，或直接交给首页打印。</view>
+  </view>
+
+  <!-- 底部悬浮胶囊：导出文件 + 去打印 -->
+  <view class="fixed-bar sy-action-bar">
+    <view class="sy-bar-actions">
+      <button
+        class="sy-export-btn"
+        bindtap="onExportTap"
+        disabled="{{!hasText || rendering || overLimit || printing || exporting || !pageCount}}"
+      >{{exporting ? '导出中…' : '导出文件'}}</button>
+      <button
+        class="primary sy-print-btn"
+        bindtap="onPrintTap"
+        disabled="{{!hasText || rendering || overLimit || printing || exporting || !pageCount}}"
+      >{{printing ? '生成中…' : '去打印'}}</button>
+    </view>
+  </view>
+
+  <!-- 放大查看整页（全屏遮罩）：点空白处或右上 × 关闭 -->
+  <view wx:if="{{fullOpen}}" class="sy-fullmask" catchtap="onCloseFull">
+    <view class="sy-fullbar" catchtap="noopTap">
+      <view class="sy-fullnav">
+        <button class="sy-nav-btn" catchtap="onFullPrev" disabled="{{currentPage <= 1}}">‹</button>
+        <text class="sy-fullpage">{{pageIndicator}}</text>
+        <button class="sy-nav-btn" catchtap="onFullNext" disabled="{{currentPage >= pageCount}}">›</button>
+      </view>
+      <view class="sy-fulltools">
+        <button class="sy-nav-btn" catchtap="onFullZoomOut" disabled="{{!fullCanOut}}">−</button>
+        <text class="sy-zoom-val">{{fullPercent}}</text>
+        <button class="sy-nav-btn" catchtap="onFullZoomIn" disabled="{{!fullCanIn}}">＋</button>
+        <button class="sy-fit-btn" catchtap="onFullFit">适应</button>
+        <button class="sy-fullclose" catchtap="onCloseFull" aria-label="关闭放大预览">×</button>
+      </view>
+    </view>
+    <view class="sy-fullbody">
+      <scroll-view class="sy-fullscroll" scroll-x="{{true}}" scroll-y="{{true}}">
+        <view class="sy-fullscroll-inner">
+          <view class="sy-stage" catchtap="noopTap" style="width: {{fullStageW}}px; height: {{fullStageH}}px;">
+            <canvas
+              type="2d"
+              id="fullCanvas"
+              class="sy-canvas"
+              style="width: {{pageW}}px; height: {{pageH}}px; transform: scale({{fullZoom}});"
+            ></canvas>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+    <view class="sy-fullhint" catchtap="noopTap">点空白处关闭 · 纸面 {{fsLabel}} pt 在屏幕上看不清是正常的，打印出来是清晰的</view>
+  </view>
+
+  <!-- 放大编辑文字（全屏遮罩）：大输入框，× 或「完成编辑」收起 -->
+  <view wx:if="{{editorOpen}}" class="sy-fullmask">
+    <view class="sy-fullbar" catchtap="noopTap">
+      <text class="sy-fullpage">编辑文字</text>
+      <text class="sy-counter {{overLimit ? 'is-over' : ''}}">{{charCount}} / {{maxCharsText}}</text>
+      <button class="sy-fullclose" catchtap="onCloseEditor" aria-label="收起编辑框">×</button>
+    </view>
+    <view class="sy-editbody">
+      <textarea
+        class="sy-edit-textarea"
+        value="{{text}}"
+        maxlength="-1"
+        focus="{{true}}"
+        show-confirm-bar="{{false}}"
+        cursor-spacing="24"
+        placeholder="粘贴或输入要缩印的文字"
+        placeholder-class="sy-placeholder"
+        bindinput="onInput"
+      ></textarea>
+      <button class="primary sy-print-btn sy-editdone" catchtap="onCloseEditor">完成编辑</button>
+    </view>
+  </view>
+
+</view>

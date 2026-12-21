@@ -1,4 +1,7 @@
 {
-  "usingComponents": {},
-  "navigationBarTitleText": "我的订单"
+  "navigationBarTitleText": "打印记录",
+  "usingComponents": {
+    "shop-contact": "/components/shop-contact/index"
+  },
+  "enablePullDownRefresh": true
 }

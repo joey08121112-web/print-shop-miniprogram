@@ -1,4 +1,6 @@
 {
-  "usingComponents": {},
-  "navigationBarTitleText": "milo 打印"
+  "navigationBarTitleText": "RMW的纸间",
+  "usingComponents": {
+    "shop-contact": "/components/shop-contact/index"
+  }
 }

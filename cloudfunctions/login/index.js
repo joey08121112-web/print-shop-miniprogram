@@ -1,5 +1,6 @@
 // 云函数入口文件 - login
 const cloud = require('wx-server-sdk');
+const Stations = require('./stations');
 
 cloud.init({
   env: cloud.DYNAMIC_CURRENT_ENV
@@ -7,19 +8,19 @@ cloud.init({
 
 const db = cloud.database();
 
-// 云函数入口函数 — 同时返回 openid 和用户资料，减少一次网络请求
+// 云函数入口函数 — 同时返回 openid、用户资料与管理员分权信息，减少一次网络请求
 exports.main = async (event, context) => {
   const wxContext = cloud.getWXContext();
   const openid = wxContext.OPENID;
 
   let userInfo = null;
-  let isAdmin = false;
+  let adminInfo = { isAdmin: false, isSuperAdmin: false, role: 'user', stationId: null };
 
   try {
     const userRes = await db.collection('users').where({ _openid: openid }).get();
     if (userRes.data.length > 0) {
       userInfo = userRes.data[0];
-      isAdmin = userInfo.role === 'admin';
+      adminInfo = Stations.resolveMiniAdmin(userInfo);
     } else {
       // 新用户，自动创建
       // 如果并发调用导致重复插入，后面的 re-query 会取到已有的那条，不影响功能
@@ -35,7 +36,7 @@ exports.main = async (event, context) => {
       const newUserRes = await db.collection('users').where({ _openid: openid }).get();
       if (newUserRes.data.length > 0) {
         userInfo = newUserRes.data[0];
-        isAdmin = userInfo.role === 'admin';
+        adminInfo = Stations.resolveMiniAdmin(userInfo);
       }
     }
   } catch (err) {
@@ -45,6 +46,9 @@ exports.main = async (event, context) => {
   return {
     openid,
     userInfo,
-    isAdmin
+    isAdmin: adminInfo.isAdmin,
+    isSuperAdmin: adminInfo.isSuperAdmin,
+    adminRole: adminInfo.role,
+    stationId: adminInfo.stationId
   };
 };

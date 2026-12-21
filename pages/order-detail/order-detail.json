@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "打印详情",
+  "usingComponents": {
+    "shop-contact": "/components/shop-contact/index"
+  },
+  "enablePullDownRefresh": true
+}

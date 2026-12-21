@@ -1,0 +1,8 @@
+// Expected failure: replay only C's saved pre-edit admin source; no workspace rollback.
+const assert=require('node:assert/strict'),vm=require('node:vm'),path=require('node:path'),{execFileSync}=require('node:child_process'),{createRequire}=require('node:module');
+const root=path.resolve(__dirname,'../..'),archive=path.join(root,'协作计划/2026-10-23-一页快印/交付/C/开工C源码.tar.gz');
+let def,calls=0;const app={globalData:{openid:'synthetic-not-admin',isAdmin:false},onReady(cb){cb(this.globalData)}};
+const wx={getStorageSync(){return null},showLoading(){},hideLoading(){},showToast(){},openDocument(){},downloadFile(o){o.success({statusCode:200,tempFilePath:'synthetic-only'})},cloud:{async callFunction(){calls++;return {result:{code:0,data:[],hasMore:false,url:'https://synthetic.invalid/file.pdf'}}}}};
+const filename=path.join(root,'pages/admin/admin.js');
+vm.runInNewContext(execFileSync('tar',['-xOf',archive,'pages/admin/admin.js'],{encoding:'utf8'}),{require:createRequire(filename),getApp:()=>app,Page:p=>def=p,wx,console,Date,Promise,setTimeout,clearTimeout},{filename:'saved-C-baseline/pages/admin/admin.js'});
+(async()=>{const p={...def,data:structuredClone(def.data),setData(x){Object.assign(this.data,x)}};p.onLoad();p.onShow();await p.loadOrders();p.previewFile({currentTarget:{dataset:{fileid:'synthetic-file',orderid:'synthetic-other',name:'synthetic.pdf'}}});await new Promise(setImmediate);p.onHide();console.log({evidence:'saved C baseline actual admin script + complete synthetic wx fixture',unauthorizedCloudRequests:calls,expected:0});assert.equal(calls,0,'P28 unauthorized admin must never dispatch order/file queries');})().catch(e=>{console.error('EXPECTED FIRST RED',e.message);process.exitCode=1});

@@ -1,0 +1,73 @@
+<import src="../../components/milo-print-flow/templates.wxml" />
+<view class="milo confirm-page">
+ <view wx:if="{{previewMode}}" class="notice">体验模式：请使用测试文件，不要转账或实际打印。</view>
+ <view wx:if="{{backendError}}" class="error">{{backendError}}<button class="link" bindtap="retryBackendLogin">重试登录</button></view>
+
+ <view class="c-top">
+  <text class="c-top-caption">确认订单</text>
+  <button class="c-ghost" bindtap="openShopContact">联系店家</button>
+ </view>
+ <shop-contact info="{{shopInfo}}" visible="{{showShopContact}}" bind:close="closeShopContact" />
+ <template is="request-recovery" data="{{pendingRequest,pendingSubmitting,requestMessage,isSubmitting}}" />
+ <template is="profile-form" data="{{showProfileModal,tempAvatarPath,profile,nicknameInput,phoneInput,phoneValid,authAgreed,authError,savingProfile,showProfileModalClosing}}" />
+ <template is="info-sheet" data="{{infoSheet,infoSheetClosing,priceRows}}" />
+ <view wx:if="{{draftError}}" class="error">{{draftError}}</view>
+
+ <view class="c-head">
+  <view class="c-title">最后确认一下</view>
+  <view class="c-sub">核对文件、取件方式与金额后即可提交</view>
+ </view>
+
+ <view wx:if="{{!files.length}}" class="c-empty">
+  <view>还没有文件，请返回打印页选择。</view>
+  <button class="c-empty-btn" bindtap="goHomePrint">返回打印首页</button>
+ </view>
+
+ <block wx:if="{{files.length}}">
+  <view class="c-label"><text>打印清单</text><text class="c-label-sub">共 {{files.length}} 份</text></view>
+  <view class="c-group">
+   <view wx:for="{{files}}" wx:key="id" class="c-file">
+    <view class="c-file-main">
+     <text selectable="{{true}}" class="c-file-name">{{item.name}}</text>
+     <view class="c-file-spec">{{item.colorLabel || (item.color ? '彩色' : '黑白')}} · {{item.sideLabel || (item.doubleSided ? '双面' : '单面')}} · {{item.copies}} 份 · {{(!item.summary || item.summary.selectedPages === null) ? '页数待确认' : item.summary.selectedPages + ' 页 · ' + item.summary.totalSheets + ' 张纸'}}</view>
+     <view wx:if="{{item.rangeError || item.detectError}}" class="error">{{item.rangeError || item.detectError}}</view>
+    </view>
+    <view class="c-file-right">
+     <text class="c-file-price">{{item.pricePending ? '—' : '¥' + item.priceStr}}</text>
+     <button class="c-preview-btn" bindtap="previewFile" data-id="{{item.id}}">预览 ↗</button>
+    </view>
+   </view>
+  </view>
+ </block>
+
+ <view class="c-label"><text>取件与备注</text></view>
+ <view class="c-group">
+  <view class="c-pickup" bindtap="back">
+   <view class="c-pickup-main">
+    <text class="c-pickup-mode">{{pickupMode === 'pickup' ? '自取' : '宿舍配送'}} · {{selectedTimeLabel || '未选取件时间'}}</text>
+    <text class="c-pickup-sub">{{pickupMode === 'pickup' ? '自取地点：' + (shopInfo.pickupLocation || '请联系店家确认') : (address || '未填楼栋 / 房间') + (phone ? ' · ' + phone : ' · 未填电话')}}</text>
+   </view>
+   <text class="c-pickup-edit">修改 ›</text>
+  </view>
+  <view class="error c-inline-err" wx:if="{{appointmentError}}">{{appointmentError}}</view>
+  <view class="c-remark">
+   <text class="c-remark-label">给店家留句话（选填）</text>
+   <textarea class="c-remark-input" value="{{remark}}" bindinput="inputRemark" maxlength="200" placeholder="如需装订、加急等，店家会看到" disabled="{{!!pendingRequest || isSubmitting}}" />
+  </view>
+ </view>
+
+ <view class="c-label"><text>费用明细</text></view>
+ <view class="c-group c-cost">
+  <view class="kv-row"><text class="kv-k">打印小计</text><text class="kv-v">{{pricePending ? '—' : '¥' + (subtotalStr || subtotal)}}</text></view>
+  <view class="kv-row"><text class="kv-k">配送费</text><text class="kv-v">{{pickupMode === 'pickup' ? '¥0（自取）' : '¥' + (deliveryFeeStr || deliveryFee)}}</text></view>
+  <view class="c-cost-note">金额按规格预估，提交时按文件实际页数再核一次；取件时间需店家确认。</view>
+ </view>
+
+ <view class="c-bar">
+  <view class="c-bar-total">
+   <text class="c-bar-k">合计 · {{pickupMode === 'pickup' ? '自取' : '宿舍配送'}}</text>
+   <text class="c-bar-v">{{pricePending ? '—' : '¥' + totalPriceStr}}</text>
+  </view>
+  <button class="c-bar-btn" bindtap="handleOrder" disabled="{{!files.length || pricePending || isSubmitting || !!pendingRequest}}">{{pendingSubmitting ? '正在提交…' : isSubmitting ? '提交中…' : '提交订单'}}</button>
+ </view>
+</view>

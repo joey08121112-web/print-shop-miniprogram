@@ -1,0 +1,387 @@
+@import "./palette.wxss";
+/* 顾客页面显式引入；不覆盖店主作用域。 */
+.milo { min-height:100vh; box-sizing:border-box; background:var(--milo-background); color:var(--milo-text); padding:28rpx 48rpx calc(190rpx + env(safe-area-inset-bottom)); font-size:30rpx; line-height:1.5; }
+.milo.with-tabs { padding-bottom:calc(320rpx + env(safe-area-inset-bottom)); }
+.milo button { margin:0; font-size:28rpx; font-weight:500; line-height:1.4; box-sizing:border-box; border-radius:20rpx; }
+.milo button::after { border:0; }
+.milo .primary { color:var(--milo-white); background:var(--milo-primary); min-height:88rpx; padding:22rpx 28rpx; font-weight:600; }
+.milo .secondary { background:var(--milo-surface); color:var(--milo-text); border:1rpx solid var(--milo-divider); min-height:88rpx; padding:22rpx; }
+.milo button[disabled] { opacity:.45; }
+.milo button:active { opacity:.85; }
+.milo button[disabled]:active { opacity:.45; }
+.milo .link { background:transparent; color:var(--milo-primary); padding:16rpx 0; font-size:28rpx; border-radius:0; }
+.milo .link:active { opacity:.7; }
+.milo .topline { display:flex; justify-content:space-between; align-items:center; margin-bottom:34rpx; gap:20rpx; }
+.milo .brand { font-family:var(--milo-serif); font-size:38rpx; font-weight:500; }
+.milo .title { font-family:var(--milo-serif); font-size:60rpx; font-weight:500; line-height:1.25; margin:12rpx 0; letter-spacing:-1rpx; }
+.milo .subtitle { color:var(--milo-secondary); margin:12rpx 0 30rpx; font-size:30rpx; }
+.milo .hint { color:var(--milo-secondary); font-size:24rpx; line-height:1.65; margin:10rpx 0; word-break:break-all; }
+.milo .notice { background:var(--milo-sunk); border-radius:20rpx; padding:24rpx; margin:24rpx 0; font-size:26rpx; }
+.milo .error { color:var(--milo-danger); font-size:26rpx; margin:12rpx 0; word-break:break-all; }
+.milo .section { padding:24rpx 0; border-bottom:1rpx solid var(--milo-divider); }
+.milo .section-title { font-family:var(--milo-serif); font-size:34rpx; font-weight:500; margin:20rpx 0; }
+.milo .row { display:flex; align-items:center; justify-content:space-between; min-height:104rpx; gap:20rpx; }
+.milo .row-label { flex-shrink:0; }
+.milo .segments { display:flex; flex:0 1 440rpx; min-width:0; background:var(--milo-sunk); border-radius:20rpx; padding:4rpx; gap:4rpx; }
+.milo .segments button { flex:1; min-width:0; min-height:82rpx; background:transparent; color:var(--milo-secondary); padding:18rpx 10rpx; border:2rpx solid transparent; border-radius:16rpx; }
+.milo .segments .selected { background:var(--milo-selected); border-color:var(--milo-primary); color:var(--milo-selected-ink); font-weight:600; }
+.milo .segments button.selected[disabled] { opacity:1; }
+.milo .stepper { display:flex; flex:0 1 440rpx; align-items:center; justify-content:space-around; min-width:0; }
+.milo .stepper button { width:76rpx; height:76rpx; padding:0; background:var(--milo-sunk); color:var(--milo-text); font-size:40rpx; border-radius:18rpx; }
+.milo .stepper button:active { background:var(--milo-selected); }
+.milo .stepper input { text-align:center; width:100rpx; background:transparent; padding:10rpx; border:0; font-variant-numeric:tabular-nums; font-weight:600; color:var(--milo-text); }
+.milo input,.milo textarea { box-sizing:border-box; background:var(--milo-surface); color:var(--milo-text); border:1rpx solid var(--milo-divider); border-radius:16rpx; padding:20rpx; font-size:32rpx; min-height:88rpx; width:100%; }
+.milo textarea { min-height:150rpx; }
+.milo .field { margin:24rpx 0; }
+.milo .field-label { display:block; font-size:28rpx; margin-bottom:12rpx; color:var(--milo-text); }
+.milo .field-label-row { display:flex; align-items:center; justify-content:space-between; gap:12rpx; margin-bottom:12rpx; }
+.milo .field-label-row .field-label { margin-bottom:0; }
+.milo .field-chip-btn { width:auto; flex:none; min-height:52rpx; padding:6rpx 18rpx; border-radius:999rpx; background:var(--milo-selected); border:1rpx solid var(--milo-selected-border); color:var(--milo-selected-ink); font-size:22rpx; font-weight:500; }
+.milo .file-head { display:flex; align-items:center; gap:20rpx; padding:24rpx 0; }
+.milo .file-icon { width:70rpx; height:80rpx; flex-shrink:0; }
+.milo .file-info { flex:1; min-width:0; }
+.milo .file-name { font-size:30rpx; font-weight:600; word-break:break-all; display:block; color:var(--milo-text); }
+.milo .tools { display:flex; justify-content:space-between; flex-wrap:wrap; gap:20rpx; }
+.milo .summary { border-top:1rpx solid var(--milo-divider); padding:24rpx 0; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12rpx; align-items:center; }
+.milo .summary-main { font-size:30rpx; font-weight:500; }
+.milo .price { font-family:var(--milo-serif); font-variant-numeric:tabular-nums; font-size:48rpx; font-weight:400; color:var(--milo-text); }
+.milo .fixed-bar { position:fixed; left:0; right:0; bottom:0; z-index:800; background:var(--milo-glass); backdrop-filter:blur(24rpx); border-top:1rpx solid var(--milo-divider); padding:22rpx 48rpx calc(22rpx + env(safe-area-inset-bottom)); display:flex; align-items:center; justify-content:space-between; gap:24rpx; box-shadow:var(--milo-shadow-bar); }
+.milo.with-tabs .fixed-bar { bottom:calc(124rpx + env(safe-area-inset-bottom)); bottom:calc(132rpx + max(16rpx, calc(env(safe-area-inset-bottom) - 34rpx))); padding-bottom:22rpx; }
+.milo .fixed-bar .primary { width:49%; }
+.milo .fixed-bar .total { font-size:28rpx; flex:1; min-width:0; }
+.milo .fixed-bar .price { font-size:42rpx; display:block; overflow-wrap:anywhere; }
+.milo .empty-upload { margin:32rpx 0; padding:50rpx 26rpx; background:var(--milo-surface); border:1rpx solid var(--milo-divider); border-radius:28rpx; text-align:center; box-shadow:var(--milo-shadow-card); }
+.milo .empty-upload image { width:88rpx; height:88rpx; margin-bottom:24rpx; }
+.milo .empty-upload .primary { margin:30rpx 0 20rpx; }
+.milo .order-row { background:var(--milo-surface); border:1rpx solid var(--milo-divider); border-radius:32rpx; padding:32rpx; margin:24rpx 0; box-shadow:var(--milo-shadow-xs); }
+.milo .order-row .order-label { font-size:30rpx; font-weight:600; color:var(--milo-primary); }
+.milo .order-row .order-price { font-family:var(--milo-serif); font-size:44rpx; color:var(--milo-text); font-variant-numeric:tabular-nums; }
+.milo .order-row .order-code { font-family:var(--milo-serif); font-size:40rpx; margin:8rpx 0 16rpx; letter-spacing:2rpx; font-variant-numeric:tabular-nums; }
+.milo .order-row .file-small-name { display:block; padding:16rpx 20rpx; margin:6rpx 0; background:var(--milo-sunk); border-radius:16rpx; font-size:28rpx; font-weight:500; color:var(--milo-text); }
+.milo .order-row .link { display:block; width:100%; text-align:left; margin-top:16rpx; padding:20rpx 0 0; border-top:1rpx solid var(--milo-hairline); }
+.milo .order-row .order-time { margin-top:16rpx; }
+.milo .time { font-size:24rpx; color:var(--milo-secondary); font-variant-numeric:tabular-nums; }
+.milo .pickup-number { padding:28rpx; background:var(--milo-selected); border-radius:20rpx; text-align:center; margin:24rpx 0; }
+.milo .pickup-number text { display:block; color:var(--milo-primary); font-family:var(--milo-serif); font-size:64rpx; font-weight:500; letter-spacing:4rpx; font-variant-numeric:tabular-nums; }
+.milo .pay-amount { font-family:var(--milo-serif); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; font-size:88rpx; font-weight:400; margin:30rpx 0; color:var(--milo-text); }
+.milo .pay-qr { display:block; width:400rpx; height:400rpx; max-width:100%; margin:24rpx auto; border-radius:20rpx; background:#FFFFFF; padding:12rpx; box-sizing:border-box; }
+.milo .order-action { color:var(--milo-secondary); text-decoration:underline; text-align:left; padding-left:0; margin:12rpx 0; width:auto; display:block; }
+.milo .money-facts { font-size:26rpx; line-height:1.7; padding:24rpx 0; word-break:break-all; }
+.milo .money-facts text { display:block; }
+.milo .avatar { width:112rpx; height:112rpx; border-radius:50%; margin:30rpx 0; }
+.milo .overlay { position:fixed; inset:0; z-index:1700; background:var(--milo-backdrop); display:flex; align-items:flex-end; }
+.milo .panel { width:100%; box-sizing:border-box; background:var(--milo-surface); border-radius:36rpx 36rpx 0 0; padding:40rpx 48rpx calc(40rpx + env(safe-area-inset-bottom)); max-height:85vh; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+.milo .file-head .link { flex:0 0 110rpx; width:110rpx; padding:16rpx 0; white-space:nowrap; }
+.milo .sheet-head { display:flex; align-items:center; justify-content:space-between; gap:20rpx; }
+.milo .sheet-head .section-title { font-size:38rpx; font-weight:500; flex:1; }
+.milo .topline .brand { flex-shrink:0; white-space:nowrap; }
+.milo .topline .link,.milo .sheet-head .link { width:auto; flex:none; }
+.milo .shop-status { flex-shrink:0; font-size:22rpx; color:var(--milo-secondary); margin-right:auto; }
+.milo .sheet-actions { position:sticky; bottom:-40rpx; padding:16rpx 0 24rpx; background:var(--milo-surface); }
+.milo .info-copy { font-size:28rpx; line-height:1.85; padding:16rpx 0; color:var(--milo-text-soft); }
+
+/* 卡片分层与分段 */
+.milo .field .segments-3 { width:100%; }
+.milo .segments-3 button { font-size:26rpx; padding:18rpx 6rpx; white-space:nowrap; }
+.milo .eyebrow { font-family:var(--milo-serif); font-size:30rpx; letter-spacing:2rpx; color:var(--milo-secondary); margin-top:8rpx; }
+.milo .facts-card { background:var(--milo-surface); border:1rpx solid var(--milo-divider); border-radius:32rpx; padding:28rpx 32rpx; margin:24rpx 0; box-shadow:var(--milo-shadow-xs); }
+.milo .facts-card.quiet { background:transparent; box-shadow:none; border-style:dashed; }
+.milo .card-label { font-size:24rpx; letter-spacing:2rpx; color:var(--milo-secondary); margin-bottom:12rpx; }
+.milo .facts-total { display:block; font-family:var(--milo-serif); font-size:64rpx; line-height:1.2; margin:4rpx 0 8rpx; font-variant-numeric:tabular-nums; }
+.milo .facts-file { position:relative; padding:20rpx 24rpx; margin-top:16rpx; background:var(--milo-sunk); border-radius:20rpx; }
+.milo .facts-file .file-small-name { display:block; font-size:28rpx; font-weight:600; padding-right:140rpx; color:var(--milo-text); }
+.milo .facts-spec { font-size:26rpx; margin:8rpx 0 4rpx; color:var(--milo-text); }
+.milo .facts-file .hint { margin:4rpx 0; }
+.milo .facts-file-price { position:absolute; top:20rpx; right:24rpx; font-family:var(--milo-serif); font-size:32rpx; font-variant-numeric:tabular-nums; color:var(--milo-text); }
+.milo .facts-card .row { min-height:72rpx; }
+.milo .facts-card .money-facts { padding:0; color:var(--milo-secondary); }
+.milo > .primary { display:block; width:100%; margin-top:24rpx; }
+.milo > .segments { background:var(--milo-sunk); border:1rpx solid var(--milo-divider); padding:6rpx; margin:20rpx 0 28rpx; }
+
+/* 01 主文件浮起白卡 + 内嵌下沉规格条 + 02 次级下沉交付面板 */
+.milo .add-more-btn { display:inline-block; width:auto; padding:8rpx 0 4rpx; font-size:28rpx; font-weight:500; }
+.milo .files-section { margin:28rpx 0 0; }
+.milo .files-heading { display:flex; align-items:center; justify-content:space-between; gap:16rpx; margin-bottom:24rpx; }
+.milo .files-heading-title { display:flex; align-items:baseline; gap:14rpx; font-family:var(--milo-serif); font-size:32rpx; font-weight:500; color:var(--milo-text); }
+.milo .step-num { font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; font-size:24rpx; font-weight:600; letter-spacing:1rpx; color:var(--milo-primary); }
+.milo .step-num.muted-num { color:var(--milo-secondary); font-weight:500; }
+.milo .file-count { font-size:24rpx; color:var(--milo-secondary); flex-shrink:0; font-variant-numeric:tabular-nums; }
+.milo .file-list { display:flex; flex-direction:column; gap:32rpx; }
+.milo .file-card { padding:36rpx; border:1rpx solid var(--milo-divider); border-radius:36rpx; background:var(--milo-surface); box-shadow:var(--milo-shadow-card); box-sizing:border-box; }
+.milo .file-top { display:flex; align-items:flex-start; gap:24rpx; position:relative; }
+.milo .file-type { width:104rpx; min-width:104rpx; height:140rpx; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8rpx; border-radius:20rpx; background:var(--milo-selected); color:var(--milo-selected-ink); flex-shrink:0; }
+.milo .file-type-icon { width:58rpx; height:64rpx; opacity:.88; }
+.milo .file-ext { font-size:22rpx; line-height:1.2; font-weight:700; letter-spacing:1rpx; }
+.milo .file-caption { display:flex; align-items:center; flex-wrap:wrap; gap:12rpx; font-size:24rpx; line-height:1.5; color:var(--milo-secondary); margin-bottom:8rpx; padding-right:68rpx; }
+.milo .file-state { padding:4rpx 14rpx; border-radius:10rpx; font-size:22rpx; line-height:1.4; font-weight:500; background:var(--milo-selected); color:var(--milo-selected-ink); }
+.milo .file-state.state-ready { background:var(--milo-success-bg); color:var(--milo-success); }
+.milo .file-state.state-danger { background:var(--milo-danger-bg); color:var(--milo-danger); }
+.milo .file-card .file-name { font-size:32rpx; font-weight:600; line-height:1.5; word-break:break-all; color:var(--milo-text); }
+.milo .file-meta { font-size:24rpx; color:var(--milo-secondary); line-height:1.65; margin-top:10rpx; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.milo .file-remove { position:absolute; top:-14rpx; right:-14rpx; width:76rpx; min-width:76rpx; height:76rpx; min-height:76rpx; padding:0; margin:0; border-radius:50%; background:transparent; color:var(--milo-secondary); font-size:40rpx; font-weight:300; line-height:76rpx; text-align:center; }
+.milo .file-remove:active { background:var(--milo-danger-bg); color:var(--milo-danger); }
+.milo .file-progress { margin-top:26rpx; padding:26rpx 28rpx; border:1rpx solid var(--milo-hairline); border-radius:24rpx; background:var(--milo-wait-bg); }
+.milo .file-progress.wait-slow, .milo .file-progress.wait-long { background:var(--milo-wait-slow-bg); border-color:var(--milo-wait-slow-border); }
+.milo .wait-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12rpx 16rpx; }
+.milo .wait-title { display:flex; align-items:center; gap:14rpx; font-size:26rpx; font-weight:600; color:var(--milo-primary); line-height:1.5; }
+.milo .wait-spinner { width:28rpx; height:28rpx; flex-shrink:0; border:4rpx solid var(--milo-divider); border-top-color:var(--milo-primary); border-radius:50%; animation:milo-spin var(--milo-dur-spin) linear infinite; box-sizing:border-box; }
+.milo .wait-timer-badge { display:inline-flex; align-items:center; padding:6rpx 16rpx; border-radius:999rpx; background:var(--milo-wait-badge-bg); border:1rpx solid var(--milo-divider); font-size:24rpx; line-height:1.35; color:var(--milo-secondary); font-variant-numeric:tabular-nums; flex-shrink:0; }
+.milo .file-progress.wait-slow .wait-timer-badge, .milo .file-progress.wait-long .wait-timer-badge { background:var(--milo-wait-slow-badge-bg); border-color:var(--milo-wait-slow-badge-border); color:var(--milo-selected-ink); font-weight:600; }
+.milo .file-steps { display:flex; gap:14rpx; margin:20rpx 0 14rpx; font-size:24rpx; color:var(--milo-secondary); }
+.milo .file-steps .step-item { flex:1; border-top:4rpx solid var(--milo-divider); padding-top:12rpx; line-height:1.45; }
+.milo .file-steps .step-item.current { color:var(--milo-primary); border-top-color:var(--milo-primary); font-weight:600; }
+.milo .file-steps .step-item.done { color:var(--milo-success); border-top-color:var(--milo-success); font-weight:500; }
+.milo .wait-bar-track { position:relative; width:100%; height:10rpx; border-radius:999rpx; background:var(--milo-wait-track); overflow:hidden; margin:6rpx 0 16rpx; }
+.milo .wait-bar-fill { width:100%; height:100%; border-radius:999rpx; background:linear-gradient(90deg,var(--milo-mark) 0%,var(--milo-primary) 55%,var(--milo-mark) 100%); transform-origin:left center; }
+.milo .wait-bar-fill.is-uploading { transform:scaleX(.36); }
+.milo .wait-bar-fill.is-detecting { transform:scaleX(.74); }
+.milo .wait-hint { font-size:24rpx; line-height:1.65; color:var(--milo-secondary); }
+.milo .wait-reassure { display:flex; align-items:flex-start; gap:12rpx; margin-top:14rpx; padding:14rpx 18rpx; border-radius:16rpx; background:var(--milo-wait-reassure-bg); border:1rpx solid var(--milo-divider); font-size:24rpx; line-height:1.6; color:var(--milo-warm-ink); }
+.milo .file-progress.wait-slow .wait-reassure, .milo .file-progress.wait-long .wait-reassure { background:var(--milo-wait-reassure-slow-bg); border-color:var(--milo-wait-slow-border); color:var(--milo-selected-ink); }
+.milo .wait-reassure-dot { color:var(--milo-primary); font-size:24rpx; line-height:1.5; flex-shrink:0; }
+.milo .wait-reassure-text { flex:1; min-width:0; overflow-wrap:anywhere; }
+.milo .file-error-box { margin-top:22rpx; padding:22rpx 24rpx; border-radius:20rpx; background:var(--milo-danger-bg); }
+.milo .file-error-box .error { margin:0 0 8rpx; }
+.milo .file-error-box .retry-link { padding:8rpx 0; }
+.milo .file-card .spec-entry, .milo .spec-readonly { display:flex; width:100%; align-items:center; justify-content:space-between; gap:20rpx; text-align:left; padding:24rpx 26rpx; margin:24rpx 0 0; border:1rpx solid transparent; border-radius:20rpx; background:var(--milo-sunk); font-size:26rpx; color:var(--milo-text-soft); box-sizing:border-box; }
+.milo .file-card .spec-entry:active { background:var(--milo-selected); border-color:var(--milo-selected-border); }
+.milo .spec-summary-text { flex:1; min-width:0; overflow-wrap:anywhere; line-height:1.5; font-variant-numeric:tabular-nums; }
+.milo .file-card .spec-edit { flex-shrink:0; color:var(--milo-selected-ink); font-size:26rpx; font-weight:500; }
+.milo .file-bottom { display:flex; align-items:center; justify-content:space-between; gap:20rpx; padding-top:26rpx; margin-top:26rpx; border-top:1rpx solid var(--milo-hairline); }
+.milo .file-preview { display:inline-flex; align-items:center; justify-content:center; width:auto; flex:none; min-height:80rpx; padding:16rpx 26rpx; background:var(--milo-selected); border:1rpx solid var(--milo-selected-border); border-radius:18rpx; color:var(--milo-selected-ink); font-size:25rpx; font-weight:500; line-height:1.4; flex-shrink:0; }
+.milo .preview-wait { margin:0; flex-shrink:0; }
+.milo .file-price-block { text-align:right; min-width:0; margin-left:auto; }
+.milo .file-price-label { display:block; font-size:24rpx; line-height:1.4; color:var(--milo-secondary); margin-bottom:4rpx; }
+.milo .file-card-price { display:block; font-size:46rpx; line-height:1.15; overflow-wrap:anywhere; }
+.milo .details-section { margin:44rpx 0 28rpx; padding:36rpx; border-radius:36rpx; background:var(--milo-sunk); box-sizing:border-box; }
+.milo .details-heading { display:flex; align-items:baseline; gap:14rpx; margin-bottom:24rpx; }
+.milo .details-title { font-family:var(--milo-serif); font-size:36rpx; font-weight:500; color:var(--milo-text); }
+.milo .details-section .segments { background:var(--milo-surface); border:1rpx solid var(--milo-divider); padding:4rpx; }
+.milo .details-section .notice { background:var(--milo-surface); border:1rpx solid var(--milo-divider); }
+.milo .details-section textarea { min-height:132rpx; background:var(--milo-surface); }
+.milo picker .row .hint { color:var(--milo-primary); font-size:26rpx; font-weight:500; }
+.milo .specs-panel .spec-body .row, .milo .specs-panel .spec-body .field { border-top:1rpx solid var(--milo-hairline); padding-top:20rpx; margin-top:20rpx; }
+.milo .specs-panel .spec-body .segments, .milo .specs-panel .spec-body .stepper button { background:var(--milo-sunk); }
+.milo .specs-panel .sheet-actions { border-top:1rpx solid var(--milo-divider); padding-top:20rpx; margin-top:12rpx; }
+.milo .sheet-actions .primary { display:block; width:100%; }
+.milo .quiet-links { margin-top:28rpx; padding-top:20rpx; border-top:1rpx solid var(--milo-divider); }
+.milo .preview-open-btn { width:100%; margin-top:28rpx; }
+.milo .profile-card { display:flex; align-items:center; gap:28rpx; }
+.milo .profile-card .avatar { margin:0; flex-shrink:0; border:2rpx solid var(--milo-divider); }
+.milo .profile-main { flex:1; min-width:0; }
+.milo .profile-main .section-title { margin:0 0 6rpx; word-break:break-all; }
+.milo .profile-main .link { padding:8rpx 0 0; font-size:26rpx; }
+.milo .menu-row { border-top:1rpx solid var(--milo-hairline); padding-top:16rpx; margin-top:16rpx; }
+.milo .menu-row:first-child { border-top:0; padding-top:0; margin-top:0; }
+.milo .menu-btn { display:flex; width:100%; align-items:center; justify-content:space-between; text-align:left; padding:16rpx 0; min-height:76rpx; font-size:28rpx; color:var(--milo-text); background:transparent; }
+.milo .menu-arrow { color:var(--milo-primary); font-size:26rpx; flex-shrink:0; }
+
+/* 微信快速注册 / 身份名片页 */
+.milo .home-auth-strip { display:flex; align-items:center; gap:20rpx; padding:20rpx 26rpx; margin:0 0 28rpx; border-radius:24rpx; background:var(--milo-surface); border:1rpx solid var(--milo-divider); box-shadow:var(--milo-shadow-xs); }
+.milo .home-auth-avatar { width:64rpx; height:64rpx; border-radius:50%; flex-shrink:0; border:1rpx solid var(--milo-divider); background:var(--milo-sunk); }
+.milo .home-auth-info { flex:1; min-width:0; }
+.milo .home-auth-main { display:block; font-size:28rpx; font-weight:600; color:var(--milo-text); line-height:1.4; word-break:break-all; }
+.milo .home-auth-sub { display:block; font-size:24rpx; color:var(--milo-secondary); line-height:1.5; margin-top:4rpx; }
+.milo .home-auth-action { flex-shrink:0; font-size:26rpx; font-weight:500; color:var(--milo-primary); }
+.milo .profile-phone-line { margin:4rpx 0 8rpx; font-size:26rpx; color:var(--milo-text); }
+
+.milo .auth-overlay { z-index:1650; background:var(--milo-backdrop); align-items:flex-end; }
+.milo .auth-sheet { width:100%; max-height:85vh; overflow-y:auto; border-radius:44rpx 44rpx 0 0; background:var(--milo-surface); padding:20rpx 44rpx calc(44rpx + env(safe-area-inset-bottom)); box-shadow:var(--milo-shadow-bar); box-sizing:border-box; }
+.milo .auth-handle { width:72rpx; height:8rpx; border-radius:999rpx; background:var(--milo-divider); margin:0 auto 28rpx; }
+.milo .auth-sheet-head { display:flex; align-items:flex-start; justify-content:space-between; gap:24rpx; }
+.milo .auth-head-copy { flex:1; min-width:0; }
+.milo .auth-title { font-family:var(--milo-serif); font-size:40rpx; font-weight:500; line-height:1.3; margin:0; color:var(--milo-text); }
+.milo .auth-subtitle { font-size:25rpx; line-height:1.55; margin-top:8rpx; color:var(--milo-secondary); }
+.milo .auth-close-btn { width:64rpx; min-width:64rpx; height:64rpx; min-height:64rpx; padding:0; border-radius:50%; background:var(--milo-sunk); color:var(--milo-secondary); font-size:36rpx; font-weight:400; line-height:64rpx; text-align:center; flex-shrink:0; }
+
+.milo .auth-avatar-zone { display:flex; flex-direction:column; align-items:center; margin:40rpx 0 34rpx; }
+.milo .auth-avatar-trigger { position:relative; width:156rpx; min-width:156rpx; height:156rpx; min-height:156rpx; padding:0; border-radius:50%; background:var(--milo-sunk); border:3rpx solid var(--milo-divider); overflow:visible; display:flex; align-items:center; justify-content:center; box-sizing:border-box; }
+.milo .auth-avatar-trigger.is-filled { border-color:var(--milo-primary); }
+.milo .auth-avatar-img { width:100%; height:100%; border-radius:50%; display:block; }
+.milo .auth-avatar-tag { position:absolute; right:-8rpx; bottom:-4rpx; height:42rpx; padding:0 16rpx; border-radius:999rpx; background:var(--milo-primary); color:var(--milo-white); font-size:22rpx; font-weight:600; line-height:34rpx; border:4rpx solid var(--milo-surface); box-sizing:border-box; white-space:nowrap; }
+.milo .auth-avatar-tip { margin-top:16rpx; font-size:24rpx; line-height:1.4; color:var(--milo-secondary); }
+
+.milo .auth-nick-row { display:flex; align-items:center; gap:24rpx; padding:18rpx 28rpx; border-radius:24rpx; background:var(--milo-sunk); border:1rpx solid var(--milo-hairline); box-sizing:border-box; }
+.milo .auth-nick-label { font-size:28rpx; font-weight:500; color:var(--milo-text-soft); flex-shrink:0; white-space:nowrap; }
+.milo .auth-nick-input { flex:1; min-width:0; width:auto; min-height:60rpx; padding:0; border:0; background:transparent; text-align:right; font-size:30rpx; color:var(--milo-text); }
+.milo .auth-phone-row { margin-top:16rpx; }
+
+.milo .auth-error-banner { margin:22rpx 0 0; padding:18rpx 22rpx; border-radius:18rpx; background:var(--milo-danger-bg); color:var(--milo-danger); font-size:24rpx; line-height:1.55; }
+.milo .auth-agreement { display:flex; align-items:center; justify-content:center; gap:14rpx; margin:28rpx 0 32rpx; padding:8rpx 0; }
+.milo .auth-check { width:36rpx; height:36rpx; border-radius:10rpx; border:2rpx solid var(--milo-divider); background:var(--milo-sunk); display:flex; align-items:center; justify-content:center; font-size:22rpx; font-weight:700; color:var(--milo-white); flex-shrink:0; box-sizing:border-box; }
+.milo .auth-check.checked { background:var(--milo-primary); border-color:var(--milo-primary); }
+.milo .auth-agreement-copy { font-size:24rpx; line-height:1.5; color:var(--milo-secondary); }
+.milo .auth-agreement-link { color:var(--milo-primary); font-weight:500; }
+
+.milo .auth-submit-btn { width:100%; min-height:92rpx; border-radius:24rpx; font-size:30rpx; font-weight:600; box-shadow:0 8rpx 24rpx var(--milo-primary-ring); }
+
+/* 全界面统一组件层：状态胶囊、文件徽标、4节点连通进度条、键值明细、双卡交付、撤销条 */
+.milo .num { font-variant-numeric:tabular-nums; }
+.milo .shop-status-pill { display:inline-flex; align-items:center; gap:10rpx; padding:4rpx 16rpx; border-radius:999rpx; background:var(--milo-sunk); font-size:24rpx; color:var(--milo-secondary); margin-right:auto; white-space:nowrap; flex-shrink:0; }
+.milo .status-dot { width:12rpx; height:12rpx; border-radius:50%; background:var(--milo-success); flex-shrink:0; }
+.milo .shop-status-pill.is-closed { background:var(--milo-warning-bg); color:var(--milo-warning); }
+.milo .shop-status-pill.is-closed .status-dot { background:var(--milo-warning); }
+
+.milo .milo-pill { display:inline-flex; align-items:center; gap:8rpx; padding:4rpx 16rpx; border-radius:999rpx; font-size:22rpx; font-weight:600; line-height:1.45; white-space:nowrap; flex-shrink:0; }
+.milo .pill-success { background:var(--milo-success-bg); color:var(--milo-success); }
+.milo .pill-warning { background:var(--milo-warning-bg); color:var(--milo-warning); }
+.milo .pill-info { background:var(--milo-info-bg); color:var(--milo-info); }
+.milo .pill-danger { background:var(--milo-danger-bg); color:var(--milo-danger); }
+.milo .pill-muted { background:var(--milo-sunk); color:var(--milo-secondary); }
+.milo .pill-accent { background:var(--milo-selected); color:var(--milo-selected-ink); border:1rpx solid var(--milo-selected-border); }
+
+.milo .file-badge-pill { flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; font-size:20rpx; font-weight:700; letter-spacing:.5rpx; padding:6rpx 12rpx; border-radius:10rpx; background:var(--milo-selected); border:1rpx solid var(--milo-selected-border); color:var(--milo-selected-ink); line-height:1.1; }
+.milo .file-badge-pill.is-doc { background:var(--milo-info-bg); border-color:var(--milo-info-border); color:var(--milo-info); }
+
+.milo .milo-stepper { display:grid; grid-template-columns:repeat(4,1fr); position:relative; }
+.milo .milo-step { position:relative; display:flex; flex-direction:column; align-items:center; gap:10rpx; z-index:1; }
+.milo .milo-step::before,.milo .milo-step::after { content:""; position:absolute; top:16rpx; height:4rpx; background:var(--milo-divider); z-index:-1; }
+.milo .milo-step::before { left:0; right:50%; }
+.milo .milo-step::after { left:50%; right:0; }
+.milo .milo-step:first-child::before,.milo .milo-step:last-child::after { display:none; }
+.milo .milo-step.is-done::before,.milo .milo-step.is-done::after { background:var(--milo-step-done); }
+.milo .milo-step.is-current::before { background:var(--milo-step-done); }
+.milo .milo-step-node { position:relative; width:34rpx; height:34rpx; border-radius:50%; background:var(--milo-surface); border:3rpx solid var(--milo-step-idle); display:flex; align-items:center; justify-content:center; box-sizing:border-box; }
+.milo .milo-step.is-done .milo-step-node { background:var(--milo-step-done); border-color:var(--milo-step-done); }
+.milo .milo-step.is-current .milo-step-node { background:var(--milo-primary); border-color:var(--milo-primary); box-shadow:0 0 0 6rpx var(--milo-primary-ring); }
+.milo .milo-step-check { color:#FFFFFF; font-size:20rpx; font-weight:700; line-height:1; }
+.milo .milo-step-dot { width:12rpx; height:12rpx; border-radius:50%; background:#FFFFFF; }
+.milo .milo-step-label { font-size:22rpx; color:var(--milo-secondary); text-align:center; white-space:nowrap; }
+.milo .milo-step.is-current .milo-step-label { color:var(--milo-primary); font-weight:600; }
+.milo .milo-step.is-done .milo-step-label { color:var(--milo-text); }
+
+.milo .kv-row { display:flex; align-items:center; justify-content:space-between; gap:20rpx; padding:14rpx 0; font-size:26rpx; }
+.milo .kv-row + .kv-row { border-top:1rpx solid var(--milo-hairline); }
+.milo .kv-k { color:var(--milo-secondary); flex-shrink:0; }
+.milo .kv-v { color:var(--milo-text); font-weight:500; text-align:right; font-variant-numeric:tabular-nums; word-break:break-all; }
+.milo .kv-v.is-price { font-family:var(--milo-serif); font-size:32rpx; font-weight:500; }
+
+.milo .notice-box { padding:18rpx 22rpx; border-radius:20rpx; background:var(--milo-sunk); border:1rpx solid var(--milo-hairline); font-size:24rpx; line-height:1.55; color:var(--milo-secondary); }
+.milo .notice-box.is-warm { background:var(--milo-selected); border-color:var(--milo-selected-border); color:var(--milo-warm-ink); }
+.milo .notice-box.is-success { background:var(--milo-success-bg); border-color:var(--milo-success-border); color:var(--milo-success); }
+.milo .notice-box.is-warning { background:var(--milo-warning-bg); border-color:var(--milo-warning-border); color:var(--milo-warning); }
+
+.milo .delivery-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16rpx; margin-bottom:20rpx; }
+.milo .delivery-card { margin:0; padding:20rpx 22rpx; border-radius:22rpx; background:var(--milo-surface); border:2rpx solid var(--milo-divider); text-align:left; display:flex; flex-direction:column; gap:6rpx; }
+.milo .delivery-card.is-selected { background:var(--milo-selected); border-color:var(--milo-primary); }
+.milo .delivery-card-head { display:flex; align-items:center; justify-content:space-between; gap:8rpx; }
+.milo .delivery-card-title { font-size:28rpx; font-weight:600; color:var(--milo-text); }
+.milo .delivery-card-check { font-size:24rpx; font-weight:700; color:var(--milo-primary); }
+.milo .delivery-card-sub { font-size:22rpx; color:var(--milo-secondary); line-height:1.4; font-variant-numeric:tabular-nums; }
+.milo .delivery-inputs-card { padding:20rpx 24rpx; border-radius:22rpx; background:var(--milo-surface); border:1rpx solid var(--milo-hairline); margin-bottom:20rpx; }
+.milo .delivery-inputs-card .field:first-child { margin-top:0; }
+.milo .delivery-inputs-card .field:last-child { margin-bottom:8rpx; }
+.milo .picker-row-card { display:flex; align-items:center; justify-content:space-between; gap:16rpx; padding:22rpx 24rpx; border-radius:22rpx; background:var(--milo-surface); border:1rpx solid var(--milo-divider); font-size:26rpx; color:var(--milo-text); }
+.milo .picker-row-card:active { border-color:var(--milo-primary); }
+.milo .picker-row-val { color:var(--milo-primary); font-weight:500; font-size:26rpx; flex-shrink:0; font-variant-numeric:tabular-nums; }
+
+/* 移除文件撤销浮条 */
+.milo .undo-bar { position:fixed; left:36rpx; right:36rpx; bottom:calc(284rpx + env(safe-area-inset-bottom)); z-index:920; display:flex; align-items:center; justify-content:space-between; gap:20rpx; padding:18rpx 24rpx; border-radius:24rpx; background:var(--milo-toast-bg); color:var(--milo-toast-ink); box-shadow:0 12rpx 36rpx rgba(0,0,0,.22); }
+.milo .undo-bar.no-checkout { bottom:calc(152rpx + env(safe-area-inset-bottom)); }
+.milo .undo-text { flex:1; min-width:0; font-size:25rpx; line-height:1.4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.milo .undo-btn { width:auto; flex:none; min-height:60rpx; padding:8rpx 22rpx; border-radius:999rpx; background:var(--milo-primary); color:#FFFFFF; font-size:25rpx; font-weight:600; }
+
+/* 折叠式次要信息（此刻不打扰，需要时一键展开） */
+.milo .quiet-fold-btn { display:flex; align-items:center; justify-content:space-between; width:100%; padding:14rpx 0; min-height:64rpx; background:transparent; color:var(--milo-secondary); font-size:24rpx; font-weight:400; text-align:left; }
+.milo .sync-foot-caption { text-align:center; font-size:22rpx; color:var(--milo-secondary); margin:24rpx 0 8rpx; font-variant-numeric:tabular-nums; }
+
+/* 订单明细共享层（付款页 / 订单详情页共用，对齐 Claude 柔圆角与克制字阶） */
+.milo .of-sync-btn { width:100%; min-height:76rpx; margin:0 0 20rpx; padding:18rpx 26rpx; border:1rpx solid var(--milo-card-border); border-radius:999rpx; background:var(--milo-capsule-bg); box-shadow:var(--milo-card-shadow); color:var(--milo-text-soft); font-size:24rpx; font-weight:500; line-height:1.5; text-align:center; }
+.milo .of-loading { padding:20rpx 4rpx; font-size:24rpx; color:var(--milo-secondary); }
+.milo .of-label { display:flex; align-items:center; justify-content:space-between; gap:16rpx; margin:38rpx 10rpx 14rpx; font-size:23rpx; font-weight:500; letter-spacing:.6rpx; color:var(--milo-secondary); }
+.milo .of-label-sub { font-size:23rpx; font-weight:400; font-variant-numeric:tabular-nums; }
+.milo .of-group { background:var(--milo-surface); border:1rpx solid var(--milo-card-border); border-radius:36rpx; box-shadow:var(--milo-card-shadow); overflow:hidden; }
+.milo .of-file { display:flex; align-items:flex-start; justify-content:space-between; gap:20rpx; padding:26rpx 30rpx; }
+.milo .of-file + .of-file { border-top:1rpx solid var(--milo-hairline); }
+.milo .of-file-main { flex:1; min-width:0; }
+.milo .of-file .file-small-name { display:block; font-size:28rpx; font-weight:500; line-height:1.48; color:var(--milo-text); word-break:break-all; }
+.milo .of-file-spec { margin-top:8rpx; font-size:23rpx; line-height:1.55; color:var(--milo-secondary); font-variant-numeric:tabular-nums; }
+.milo .of-file-meta { margin-top:4rpx; font-size:22rpx; color:var(--milo-secondary); }
+.milo .of-file-price { flex-shrink:0; font-family:var(--milo-serif); font-size:32rpx; font-weight:500; line-height:1.25; color:var(--milo-text); font-variant-numeric:tabular-nums; }
+.milo .of-summary { padding:12rpx 30rpx 24rpx; border-top:1rpx solid var(--milo-hairline); }
+.milo .of-note { margin-top:14rpx; padding-top:14rpx; border-top:1rpx solid var(--milo-hairline); font-size:22rpx; line-height:1.6; color:var(--milo-secondary); }
+.milo .of-kv-card { padding:14rpx 30rpx 18rpx; }
+.milo .of-money { margin-top:12rpx; padding:16rpx 0 4rpx; border-top:1rpx solid var(--milo-hairline); font-size:23rpx; line-height:1.7; color:var(--milo-secondary); word-break:break-all; }
+.milo .of-money text { display:block; }
+.milo .of-actions { display:flex; flex-direction:column; align-items:center; gap:8rpx; margin-top:28rpx; }
+.milo .of-action-btn { width:auto; min-height:64rpx; padding:12rpx 28rpx; background:transparent; border-radius:999rpx; font-size:24rpx; font-weight:400; color:var(--milo-secondary); line-height:1.5; text-decoration:underline; text-underline-offset:6rpx; }
+
+/* 底部打印指南弹窗：小拉手 + 4 格分段切换器 */
+.milo .info-handle { width:72rpx; height:8rpx; border-radius:999rpx; background:var(--milo-divider); margin:0 auto 20rpx; }
+.milo .info-seg { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6rpx; padding:6rpx; margin:0 0 24rpx; border-radius:20rpx; background:var(--milo-sunk); box-sizing:border-box; }
+.milo .info-seg-btn { width:100%; min-width:0; height:60rpx; min-height:60rpx; margin:0; padding:0; border:0; border-radius:16rpx; background:transparent; color:var(--milo-secondary); font-size:24rpx; font-weight:500; line-height:60rpx; text-align:center; }
+.milo .info-seg-btn.is-on { background:var(--milo-surface); color:var(--milo-text); font-weight:600; box-shadow:0 2rpx 8rpx rgba(31,30,29,.08); }
+
+/* 方案 3：打印员平权列表（底部联系抽屉 + 提交成功弹窗共用）与双头像叠放。全程暖石中性色，无主次色差。 */
+.milo .mgr-avatar-img { width:100%; height:100%; border-radius:50%; display:block; }
+.milo .mgr-inline-names { color:var(--milo-text); }
+
+.milo .staff-ava-stack { display:inline-flex; align-items:center; flex:none; }
+.milo .staff-ava-stack-item { width:60rpx; height:60rpx; border-radius:50%; overflow:hidden; border:4rpx solid var(--milo-surface); background:var(--milo-sunk); display:flex; align-items:center; justify-content:center; font-size:24rpx; font-weight:600; color:var(--milo-text-soft); box-sizing:border-box; }
+.milo .staff-ava-stack-item + .staff-ava-stack-item { margin-left:-18rpx; }
+
+.milo .staff-list { background:var(--milo-background); border:1rpx solid var(--milo-hairline); border-radius:32rpx; overflow:hidden; }
+.milo .staff-row { display:flex; align-items:center; gap:22rpx; padding:26rpx 28rpx; box-sizing:border-box; }
+.milo .staff-row + .staff-row { border-top:1rpx solid var(--milo-hairline); }
+.milo .staff-avatar { width:80rpx; height:80rpx; border-radius:50%; flex:none; overflow:hidden; background:var(--milo-surface); border:2rpx solid var(--milo-hairline); display:flex; align-items:center; justify-content:center; font-size:30rpx; font-weight:600; color:var(--milo-text-soft); box-sizing:border-box; }
+.milo .staff-info { flex:1; min-width:0; }
+.milo .staff-name-line { display:flex; align-items:baseline; gap:14rpx; flex-wrap:wrap; }
+.milo .staff-name { font-size:30rpx; font-weight:600; color:var(--milo-text); line-height:1.3; overflow-wrap:anywhere; }
+.milo .staff-fact { font-size:24rpx; font-weight:500; color:var(--milo-primary); line-height:1.3; white-space:nowrap; }
+.milo .staff-meta { margin-top:4rpx; font-size:22rpx; color:var(--milo-secondary); line-height:1.4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.milo .staff-contact-line { display:flex; align-items:baseline; gap:10rpx; margin-top:6rpx; font-size:25rpx; line-height:1.4; }
+.milo .staff-c-k { flex:none; font-size:23rpx; color:var(--milo-secondary); }
+.milo .staff-c-v { flex:1; min-width:0; font-size:26rpx; font-weight:500; color:var(--milo-text-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.milo .staff-c-v.is-empty { font-size:23rpx; font-weight:400; color:var(--milo-secondary); }
+.milo .staff-copy-btn { flex:none; width:auto; min-width:0; margin:0; height:64rpx; min-height:64rpx; line-height:64rpx; padding:0 26rpx; border-radius:999rpx; background:var(--milo-ink-cta); color:var(--milo-ink-cta-text); font-size:25rpx; font-weight:500; white-space:nowrap; }
+.milo .staff-copy-btn::after { border:0; }
+
+/* 底部平权联系抽屉 */
+.milo .staff-sheet-mask { position:fixed; inset:0; z-index:1700; background:var(--milo-backdrop); display:flex; align-items:flex-end; }
+.milo .staff-sheet { width:100%; max-height:85vh; overflow-y:auto; box-sizing:border-box; background:var(--milo-surface); border-radius:48rpx 48rpx 0 0; padding:24rpx 36rpx calc(48rpx + env(safe-area-inset-bottom)); box-shadow:var(--milo-shadow-bar); }
+.milo .staff-sheet-handle { width:72rpx; height:8rpx; border-radius:999rpx; background:var(--milo-divider); margin:0 auto 28rpx; }
+.milo .staff-sheet-head { display:flex; align-items:flex-start; justify-content:space-between; gap:24rpx; margin-bottom:24rpx; }
+.milo .staff-sheet-copy { flex:1; min-width:0; }
+.milo .staff-sheet-title { font-family:var(--milo-serif); font-size:38rpx; font-weight:600; color:var(--milo-text); line-height:1.3; }
+.milo .staff-sheet-sub { margin-top:8rpx; font-size:25rpx; line-height:1.5; color:var(--milo-secondary); }
+.milo .staff-sheet-close { flex:none; width:56rpx; min-width:56rpx; height:56rpx; min-height:56rpx; margin:0; padding:0; border-radius:50%; background:var(--milo-sunk); color:var(--milo-secondary); font-size:32rpx; line-height:56rpx; text-align:center; }
+.milo .staff-sheet-close::after { border:0; }
+.milo .staff-sheet-code { margin-bottom:24rpx; padding:18rpx 24rpx; border-radius:24rpx; background:var(--milo-sunk); display:flex; align-items:center; justify-content:space-between; gap:20rpx; }
+.milo .staff-sheet-code-left { display:flex; align-items:baseline; gap:12rpx; min-width:0; }
+.milo .staff-sheet-code-k { font-size:25rpx; color:var(--milo-text-soft); }
+.milo .staff-sheet-code-v { font-family:var(--milo-serif); font-size:32rpx; font-weight:600; color:var(--milo-primary); letter-spacing:1.2rpx; font-variant-numeric:tabular-nums; }
+.milo .staff-sheet-code-btn { flex:none; width:auto; min-width:0; margin:0; padding:6rpx 8rpx; min-height:0; background:transparent; color:var(--milo-primary); font-size:24rpx; font-weight:500; line-height:1.4; }
+.milo .staff-sheet-code-btn::after { border:0; }
+
+.milo .submit-ok-overlay { position:fixed; inset:0; z-index:1700; background:var(--milo-backdrop); display:flex; align-items:center; justify-content:center; padding:36rpx; box-sizing:border-box; }
+.milo .submit-ok-card { width:100%; max-width:640rpx; background:var(--milo-surface); border-radius:40rpx; padding:34rpx 28rpx 26rpx; box-shadow:var(--milo-shadow-card); text-align:center; box-sizing:border-box; }
+.milo .submit-ok-head { display:flex; align-items:center; justify-content:center; gap:16rpx; }
+.milo .submit-ok-icon { width:44rpx; height:44rpx; border-radius:50%; background:var(--milo-success-bg); color:var(--milo-success); font-size:24rpx; font-weight:700; line-height:44rpx; text-align:center; margin:0; flex:none; }
+.milo .submit-ok-title { font-family:var(--milo-serif); font-size:36rpx; font-weight:600; color:var(--milo-text); line-height:1.3; }
+.milo .submit-ok-desc { font-size:25rpx; color:var(--milo-secondary); margin:10rpx 0 22rpx; line-height:1.55; }
+.milo .submit-ok-code { color:var(--milo-primary); font-weight:700; letter-spacing:1rpx; }
+.milo .submit-ok-subcap { font-size:23rpx; color:var(--milo-secondary); text-align:left; margin:0 4rpx 14rpx; }
+.milo .submit-ok-body { text-align:left; max-height:60vh; overflow-y:auto; }
+.milo .submit-ok-acts { display:flex; gap:16rpx; margin-top:24rpx; }
+.milo .submit-ok-sec, .milo .submit-ok-pri { flex:1; width:auto; min-width:0; margin:0; height:76rpx; min-height:76rpx; line-height:76rpx; border-radius:999rpx; font-size:28rpx; font-weight:600; padding:0 24rpx; }
+.milo .submit-ok-sec { background:var(--milo-sunk); color:var(--milo-text); border:1rpx solid var(--milo-divider); }
+.milo .submit-ok-pri { background:var(--milo-primary); color:#FFFFFF; }
+.milo .submit-ok-sec::after, .milo .submit-ok-pri::after { border:0; }
+
+/* 仅保留上传/处理中转圈反馈 */
+@keyframes milo-spin { to { transform:rotate(360deg); } }
+
+@media (max-width:340px) {
+  .milo .title { font-size:56rpx; }
+  .milo .row { gap:14rpx; }
+  .milo .segments { flex-basis:420rpx; }
+  .milo .file-card, .milo .details-section { padding:28rpx; border-radius:30rpx; }
+  .milo .file-type { width:84rpx; min-width:84rpx; height:120rpx; }
+  .milo .file-top { gap:18rpx; }
+  .milo .file-preview { padding:14rpx 20rpx; font-size:24rpx; }
+  .milo .file-steps { gap:10rpx; font-size:22rpx; }
+  .milo .auth-sheet { padding:18rpx 32rpx calc(36rpx + env(safe-area-inset-bottom)); }
+  .milo .auth-title { font-size:36rpx; }
+}
+@media (prefers-color-scheme: dark) { .milo .undo-btn { color:var(--milo-toast-ink); } }
+@media (prefers-reduced-motion:reduce) { .milo .wait-spinner { animation-duration:1.6s; } }

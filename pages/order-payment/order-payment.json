@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "订单付款",
+  "usingComponents": {
+    "shop-contact": "/components/shop-contact/index"
+  },
+  "enablePullDownRefresh": true
+}

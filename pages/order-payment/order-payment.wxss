@@ -1,0 +1,52 @@
+@import "../../components/milo-ui/styles.wxss";
+@import "../../utils/action-dialog.wxss";
+/* 扫码付款页 · Claude 柔圆角、同款胶囊切换条与安静克制配色 */
+
+.milo.payment-page { padding:0 40rpx calc(184rpx + env(safe-area-inset-bottom)); overflow-x:hidden; }
+.file-small-name { word-break:break-all; }
+.order-time { opacity:1; }
+
+.pay-top { display:flex; align-items:center; justify-content:space-between; height:88rpx; }
+.pay-top-caption { font-size:23rpx; color:var(--milo-secondary); font-variant-numeric:tabular-nums; }
+.milo .pay-ghost { width:auto; flex:none; height:60rpx; min-height:60rpx; padding:0 26rpx; border:1rpx solid var(--milo-capsule-border); border-radius:999rpx; background:var(--milo-capsule-bg); box-shadow:var(--milo-capsule-shadow); color:var(--milo-text); font-size:24rpx; font-weight:500; line-height:58rpx; }
+
+.pay-head { margin:14rpx 6rpx 28rpx; }
+.pay-title { font-family:var(--milo-serif); font-size:46rpx; font-weight:500; line-height:1.3; letter-spacing:-.5rpx; color:var(--milo-text); }
+.pay-sub { margin-top:8rpx; font-size:25rpx; font-weight:400; line-height:1.6; color:var(--milo-secondary); }
+
+.pay-card { background:var(--milo-surface); border:1rpx solid var(--milo-card-border); border-radius:36rpx; box-shadow:var(--milo-card-shadow); padding:36rpx 30rpx 30rpx; }
+.pay-amount-label { text-align:center; font-size:23rpx; color:var(--milo-secondary); }
+.pay-amount-val { text-align:center; margin:8rpx 0 20rpx; font-family:var(--milo-serif); font-size:54rpx; font-weight:500; line-height:1.15; color:var(--milo-text); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+
+/* 与底部导航同款胶囊切换条 */
+.pay-seg { display:flex; align-items:center; padding:6rpx; gap:4rpx; margin:0 0 22rpx; border-radius:999rpx; background:transparent; border:1rpx solid var(--milo-capsule-border); box-sizing:border-box; }
+.milo .pay-seg-btn { flex:1; width:auto; min-width:0; height:68rpx; min-height:68rpx; padding:0 12rpx; border:0; border-radius:999rpx; background:transparent; color:var(--milo-secondary); font-size:24rpx; font-weight:400; line-height:68rpx; white-space:nowrap; }
+.milo .pay-seg-btn.selected { background:var(--milo-capsule-active); color:var(--milo-text); font-weight:500; }
+
+.payment-page .pay-qr { width:320rpx; height:320rpx; margin:20rpx auto; border-radius:28rpx; border:1rpx solid var(--milo-card-border); }
+.pay-qr-hint { text-align:center; font-size:23rpx; line-height:1.6; color:var(--milo-secondary); padding:0 8rpx; }
+
+.pay-notice { padding:24rpx; border-radius:24rpx; background:var(--milo-stone-pill); font-size:24rpx; line-height:1.6; color:var(--milo-secondary); text-align:center; }
+.milo .pay-retry-btn { display:inline-block; width:auto; margin-top:12rpx; padding:8rpx 0; background:transparent; color:var(--milo-text); font-size:25rpx; font-weight:500; text-decoration:underline; text-underline-offset:6rpx; }
+
+.pay-ref-row { display:flex; align-items:center; justify-content:space-between; gap:16rpx; margin-top:26rpx; padding-top:22rpx; border-top:1rpx solid var(--milo-hairline); }
+.pay-ref-k { font-size:24rpx; color:var(--milo-secondary); flex-shrink:0; }
+.pay-ref-v { display:flex; align-items:center; gap:16rpx; flex-shrink:0; }
+.pay-ref-code { font-family:var(--milo-serif); font-size:34rpx; font-weight:500; letter-spacing:2rpx; color:var(--milo-primary); font-variant-numeric:tabular-nums; }
+.milo .pay-copy-btn { width:auto; flex:none; height:58rpx; min-height:58rpx; padding:0 26rpx; border-radius:999rpx; background:var(--milo-stone-pill); border:1rpx solid var(--milo-card-border); color:var(--milo-text); font-size:23rpx; font-weight:500; line-height:56rpx; }
+
+.pay-status-box { margin-top:16rpx; border-radius:24rpx; }
+.milo .pay-verify-btn { width:100%; height:82rpx; min-height:82rpx; margin-top:22rpx; padding:0 32rpx; border:1rpx solid var(--milo-capsule-border); border-radius:999rpx; background:var(--milo-capsule-bg); color:var(--milo-text); font-size:26rpx; font-weight:500; line-height:80rpx; }
+
+.pay-foot-note { margin:18rpx 8rpx 0; text-align:center; font-size:22rpx; line-height:1.6; color:var(--milo-secondary); }
+
+.pay-bar { position:fixed; left:0; right:0; bottom:0; z-index:800; display:flex; align-items:center; gap:18rpx; padding:18rpx 40rpx calc(18rpx + env(safe-area-inset-bottom)); background:var(--milo-capsule-bg); backdrop-filter:blur(32rpx); -webkit-backdrop-filter:blur(32rpx); border-top:1rpx solid var(--milo-card-border); box-sizing:border-box; }
+.milo .pay-bar-sec, .milo .pay-bar-pri { flex:1; width:auto; min-width:0; height:82rpx; min-height:82rpx; margin:0; padding:0 24rpx; border-radius:999rpx; font-size:26rpx; font-weight:500; line-height:80rpx; box-sizing:border-box; }
+.milo .pay-bar-sec { background:var(--milo-stone-pill); border:1rpx solid var(--milo-card-border); color:var(--milo-text); }
+.milo .pay-bar-pri { background:var(--milo-ink-cta); border:1rpx solid var(--milo-ink-cta); color:var(--milo-ink-cta-text); }
+
+@media (max-width:340px) {
+  .milo.payment-page { padding-left:28rpx; padding-right:28rpx; }
+  .pay-card { padding:28rpx 22rpx 24rpx; border-radius:32rpx; }
+  .pay-bar { padding-left:28rpx; padding-right:28rpx; }
+}

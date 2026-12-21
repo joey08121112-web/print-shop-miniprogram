@@ -1,0 +1,106 @@
+@import "../../components/milo-ui/styles.wxss";
+/* 我的页 · Claude 柔圆角、玻璃胶囊顶栏、墨黑主行动与克制字阶 */
+
+.milo.mine-page { padding:0 40rpx calc(210rpx + env(safe-area-inset-bottom)); overflow-x:hidden; }
+
+/* 顶部：营业状态 + 悬浮胶囊联系按钮 */
+.m-top { display:flex; align-items:center; justify-content:space-between; height:88rpx; }
+.m-status { display:flex; align-items:center; gap:10rpx; font-size:23rpx; color:var(--milo-secondary); }
+.m-status-dot { width:12rpx; height:12rpx; border-radius:50%; background:var(--milo-step-idle); }
+.m-status.is-open .m-status-dot { background:var(--milo-success); box-shadow:0 0 0 5rpx var(--milo-success-bg); }
+.m-status.is-closed { color:var(--milo-warning); }
+.m-status.is-closed .m-status-dot { background:var(--milo-warning); box-shadow:0 0 0 5rpx var(--milo-warning-bg); }
+.milo .m-ghost { width:auto; flex:none; height:60rpx; min-height:60rpx; padding:0 26rpx; border:1rpx solid var(--milo-capsule-border); border-radius:999rpx; background:var(--milo-capsule-bg); box-shadow:var(--milo-capsule-shadow); color:var(--milo-text); font-size:24rpx; font-weight:500; line-height:58rpx; }
+
+/* 标题 */
+.m-head { margin:14rpx 6rpx 28rpx; }
+.m-title { font-family:var(--milo-serif); font-size:46rpx; font-weight:500; line-height:1.3; letter-spacing:-.5rpx; color:var(--milo-text); }
+
+/* 外置淡标签 + 柔圆角单层白卡 */
+.m-label { display:flex; align-items:center; justify-content:space-between; gap:16rpx; margin:40rpx 10rpx 14rpx; font-size:23rpx; font-weight:500; letter-spacing:.6rpx; color:var(--milo-secondary); }
+.m-label-note { font-size:22rpx; font-weight:400; color:var(--milo-secondary); opacity:.8; }
+.milo .m-label-action { width:auto; flex:none; min-height:0; padding:4rpx 0; background:transparent; border-radius:0; color:var(--milo-text-soft); font-size:24rpx; font-weight:500; line-height:1.4; }
+.m-group { background:var(--milo-surface); border:1rpx solid var(--milo-card-border); border-radius:36rpx; box-shadow:var(--milo-card-shadow); overflow:hidden; }
+
+/* 取件身份 */
+.m-profile { display:flex; align-items:center; gap:24rpx; padding:28rpx 30rpx; }
+.m-profile:active { opacity:.92; }
+.m-avatar { width:92rpx; height:92rpx; border-radius:50%; flex-shrink:0; background:var(--milo-sunk); border:1rpx solid var(--milo-card-border); box-sizing:border-box; }
+.m-profile-copy { flex:1; min-width:0; }
+.m-profile-name { font-family:var(--milo-serif); font-size:34rpx; font-weight:500; line-height:1.35; color:var(--milo-text); word-break:break-all; }
+.m-profile-sub { margin-top:6rpx; font-size:23rpx; line-height:1.5; color:var(--milo-secondary); word-break:break-all; }
+.m-profile-action { flex-shrink:0; font-size:24rpx; font-weight:500; color:var(--milo-text-soft); white-space:nowrap; }
+
+/* 订单 4 态数字概览（衬线数字，显式 width:100% 防微信按钮默认 184px） */
+.m-stats { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); }
+.milo .m-stat { width:100%; min-width:0; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8rpx; padding:30rpx 4rpx 26rpx; background:transparent; border:0; border-radius:0; line-height:1.2; }
+.milo .m-stat:active { background:var(--milo-stone-pill); opacity:1; }
+.m-stat-num { font-family:var(--milo-serif); font-size:40rpx; font-weight:500; line-height:1.15; color:var(--milo-step-idle); font-variant-numeric:tabular-nums; }
+.m-stat-num.is-accent { color:var(--milo-primary); }
+.m-stat-num.is-ink { color:var(--milo-text); }
+.m-stat-label { font-size:22rpx; font-weight:400; color:var(--milo-secondary); white-space:nowrap; }
+
+/* 当前订单摘要 */
+.m-order { padding:26rpx 30rpx 30rpx; border-top:1rpx solid var(--milo-hairline); }
+.m-order-head { display:flex; align-items:flex-start; justify-content:space-between; gap:20rpx; }
+.m-order-copy { flex:1; min-width:0; }
+.m-order-name { display:block; font-size:28rpx; font-weight:500; line-height:1.48; color:var(--milo-text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.m-more-hint { display:flex; align-items:center; gap:8rpx; margin-top:4rpx; font-size:22rpx; line-height:1.4; color:var(--milo-secondary); }
+.m-more-hint-cta { color:var(--milo-primary); font-weight:500; }
+.m-order-meta { display:flex; align-items:center; flex-wrap:wrap; gap:6rpx 14rpx; margin-top:8rpx; font-size:23rpx; line-height:1.5; color:var(--milo-secondary); font-variant-numeric:tabular-nums; }
+.m-state { display:inline-flex; align-items:center; gap:8rpx; font-weight:500; color:var(--milo-primary); }
+.m-state::before { content:""; width:10rpx; height:10rpx; border-radius:50%; background:currentColor; }
+.m-state.state-info { color:var(--milo-info); }
+.m-state.state-success { color:var(--milo-success); }
+.m-order-spec { min-width:0; }
+.m-order-price { flex-shrink:0; font-family:var(--milo-serif); font-size:36rpx; font-weight:500; line-height:1.3; color:var(--milo-text); font-variant-numeric:tabular-nums; }
+
+.m-order-act { margin-top:22rpx; }
+.m-order-hint { font-size:23rpx; line-height:1.5; color:var(--milo-secondary); margin-bottom:18rpx; }
+.milo .m-pay-btn { width:100%; height:84rpx; min-height:84rpx; padding:0 32rpx; border-radius:999rpx; background:var(--milo-ink-cta); color:var(--milo-ink-cta-text); font-size:27rpx; font-weight:500; line-height:84rpx; text-align:center; }
+.milo .m-strip-btn { width:100%; min-width:0; min-height:76rpx; display:flex; align-items:center; justify-content:space-between; gap:16rpx; padding:18rpx 24rpx; border-radius:24rpx; background:var(--milo-stone-pill); color:var(--milo-text); font-size:24rpx; font-weight:400; text-align:left; line-height:1.45; }
+.milo .m-strip-btn.is-prog { background:var(--milo-sunk); border:1rpx solid var(--milo-hairline); color:var(--milo-text); }
+.m-strip-main { flex:1; min-width:0; display:flex; flex-direction:column; gap:10rpx; }
+.m-strip-row { display:flex; align-items:center; justify-content:space-between; gap:14rpx; width:100%; min-width:0; }
+.m-strip-text { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.m-strip-cta { flex-shrink:0; font-size:23rpx; font-weight:500; color:var(--milo-text-soft); white-space:nowrap; }
+.milo .m-strip-btn.is-prog .m-strip-cta { color:var(--milo-selected-ink); }
+.m-prog-track { width:100%; height:8rpx; border-radius:999rpx; background:var(--milo-wait-track); overflow:hidden; }
+.m-prog-fill { height:100%; min-width:8rpx; border-radius:999rpx; background:var(--milo-primary); }
+.m-strip-arrow { flex-shrink:0; font-size:28rpx; color:var(--milo-secondary); line-height:1; }
+
+.m-pickup { display:flex; align-items:center; justify-content:space-between; gap:16rpx; padding:20rpx 24rpx; border-radius:24rpx; background:var(--milo-stone-pill); border:1rpx solid var(--milo-card-border); }
+.m-pickup-left { display:flex; flex-direction:column; flex-shrink:0; }
+.m-pickup-kicker { font-size:20rpx; color:var(--milo-secondary); letter-spacing:1rpx; }
+.m-pickup-code { font-family:var(--milo-serif); font-size:44rpx; font-weight:500; line-height:1.1; letter-spacing:2rpx; color:var(--milo-primary); font-variant-numeric:tabular-nums; }
+.m-pickup-right { text-align:right; min-width:0; }
+.m-pickup-strong { display:block; font-size:25rpx; font-weight:500; color:var(--milo-text); }
+.m-pickup-sub { display:block; font-size:22rpx; color:var(--milo-secondary); margin-top:4rpx; }
+
+.m-order-empty { display:flex; align-items:center; justify-content:space-between; gap:16rpx; padding:26rpx 30rpx; border-top:1rpx solid var(--milo-hairline); }
+.m-empty-text { font-size:24rpx; color:var(--milo-secondary); }
+.milo .m-empty-link { width:auto; flex:none; min-height:0; padding:6rpx 0; background:transparent; border-radius:0; font-size:24rpx; font-weight:500; color:var(--milo-text-soft); line-height:1.4; }
+
+/* 列表行 */
+.milo .m-row { width:100%; min-width:0; display:flex; align-items:center; justify-content:space-between; gap:20rpx; padding:28rpx 30rpx; min-height:104rpx; background:transparent; border:0; border-radius:0; text-align:left; line-height:1.45; }
+.milo .m-row + .m-row { border-top:1rpx solid var(--milo-hairline); }
+.milo .m-row:active { background:var(--milo-stone-pill); opacity:1; }
+.m-row-copy { flex:1; min-width:0; display:flex; flex-direction:column; gap:6rpx; }
+.m-row-title { display:block; font-size:28rpx; font-weight:500; line-height:1.45; color:var(--milo-text); }
+.m-row-sub { display:block; font-size:23rpx; font-weight:400; line-height:1.5; color:var(--milo-secondary); word-break:break-all; }
+.m-row-arrow { flex-shrink:0; font-size:30rpx; font-weight:400; color:var(--milo-secondary); line-height:1; }
+.m-row-cta { flex-shrink:0; font-size:24rpx; font-weight:500; color:var(--milo-text-soft); white-space:nowrap; }
+
+/* 底部安静说明 */
+.m-foot { margin-top:32rpx; text-align:center; }
+.m-foot-note { font-size:22rpx; line-height:1.6; color:var(--milo-secondary); opacity:.85; }
+.milo .m-foot-link { display:inline-block; width:auto; min-height:56rpx; margin:0 auto; padding:8rpx 16rpx; background:transparent; border-radius:999rpx; font-size:22rpx; font-weight:400; line-height:1.6; color:var(--milo-secondary); opacity:.85; }
+
+@media (max-width:340px) {
+  .milo.mine-page { padding-left:28rpx; padding-right:28rpx; }
+  .m-group { border-radius:32rpx; }
+  .m-profile { padding:24rpx 22rpx; gap:18rpx; }
+  .m-avatar { width:80rpx; height:80rpx; }
+  .m-order { padding:22rpx 22rpx 24rpx; }
+  .milo .m-row { padding:24rpx 22rpx; }
+}

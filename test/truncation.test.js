@@ -68,10 +68,9 @@ function findCapNear(src, fieldHint) {
 
 const coChecks = [
   ['fileName', /safeName\s*=\s*String\([^)]+\)\.substring\(0,\s*(\d+)\)/, FIELD_CAPS.fileName],
-  ['fileID', /safeFileID\s*=\s*String\([^)]+\)\.substring\(0,\s*(\d+)\)/, FIELD_CAPS.fileID],
+  // fileID 不在此列：P0-A 起改为「超长直接拒绝」而非截断（静默截断会让文件引用失效），见下方专项检查
   ['fileId', /safeId\s*=\s*String\([^)]+\)\.substring\(0,\s*(\d+)\)/, FIELD_CAPS.fileId],
-  ['printRange', /safeRange\s*=\s*String\([^)]+\)\.substring\(0,\s*(\d+)\)/, FIELD_CAPS.printRange],
-  ['pickupTime', /pickupTime:\s*pickupTime[^;\n]*substring\(0,\s*(\d+)\)/, FIELD_CAPS.pickupTime],
+
   ['address', FIELD_CAPS.address],
   ['phone', FIELD_CAPS.phone],
   ['remark', FIELD_CAPS.remark],
@@ -98,16 +97,38 @@ for (const item of coChecks) {
   }
 }
 
-// adminApi / updateOrder：printRange 核款路径
-for (const key of ['adminApi', 'updateOrder']) {
-  const m = sources[key].match(/printRange[^\n]*substring\(0,\s*(\d+)\)/);
-  if (m && String(m[1]) === String(FIELD_CAPS.printRange)) {
-    pass(`${key} printRange 上限 ${m[1]} 一致`);
-  } else if (m) {
-    fail(`${key} printRange 上限 ${m[1]} ≠ ${FIELD_CAPS.printRange}`);
-  } else {
-    fail(`${key} 未找到 printRange substring 截断`);
+// fileID 专项（P0-A 返修）：标识类字段不静默截断，按 FILE_ID_MAX 显式拒绝。
+// 入口只在 fileLedger.confirm（客户端 fileID 的唯一入口）；createOrder/parsePdfPreview 已
+// 不再接收任何客户端自报 fileID（只认台账 uploadId），故不在检查之列。
+{
+  const re = /FILE_ID_MAX\s*=\s*(\d+)/;
+  {
+    const src = fs.readFileSync(path.join(ROOT, 'cloudfunctions/fileLedger/index.js'), 'utf8');
+    const m = src.match(re);
+    const rejects = /length\s*>\s*FILE_ID_MAX/.test(src);
+    if (m && String(m[1]) === String(FIELD_CAPS.fileID) && rejects) {
+      pass(`fileLedger fileID 超长拒绝上限 ${m[1]} 与 FIELD_CAPS 一致（不截断）`);
+    } else {
+      fail(`fileLedger fileID 未按 FILE_ID_MAX=${FIELD_CAPS.fileID} 拒绝超长标识`);
+    }
   }
+  // createOrder 不得再出现客户端 fileID 的截断式收编（防回归）
+  {
+    const src = sources.createOrder;
+    if (/safeFileID\s*=\s*String\(f\.fileID/.test(src)) {
+      fail('createOrder 仍在截断客户端自报 fileID（应只认台账值）');
+    } else {
+      pass('createOrder 不再截断/采信客户端自报 fileID');
+    }
+  }
+}
+
+// 范围不能静默截断后改变打印意图；实际共享规则拒绝超长输入。
+{
+  const Quote = require('../shared/quote');
+  if (Quote.MAX_RANGE === FIELD_CAPS.printRange && Quote.parsePrintRange('1,'.repeat(60) + '1').error) {
+    pass('打印范围 100 字符上限一致，超长拒绝而非截断');
+  } else fail('打印范围超长未拒绝或上限不一致');
 }
 
 // getUserProfile
@@ -128,14 +149,18 @@ for (const key of ['adminApi', 'updateOrder']) {
   else fail(`helper 文件名截断缺失或不一致: ${m && m[1]}`);
 }
 
+const Request = require('../cloudfunctions/createOrder/orderRequest');
+const appointment = Request.appointment({ pickupTimezone: 'Asia/Shanghai', pickupAt: new Date(Date.now() + 86400000 + 8*3600000).toISOString().slice(0,10) + 'T10:00:00+08:00' });
+assert(appointment.pickupTime.length <= FIELD_CAPS.pickupTime, '服务端生成的绝对预约展示仍受50字符边界保护');
+assert.throws(() => Request.appointment({ pickupAt: '明天10:00', pickupTimezone: 'Asia/Shanghai' }));
+const serviceSource = fs.readFileSync(path.join(ROOT, 'cloudfunctions/adminApi/orderService.js'), 'utf8');
+assert(/limit>100/.test(serviceSource), '真实查询模块拒绝超过100条的分页');
 console.log('[3] 条数上限字面量');
 const listChecks = [
-  ['createOrder files>20', /files\.length\s*>\s*20/, String(LIST_CAPS.maxFilesPerOrder)],
-  ['createOrder pending>=5', /pendingCnt\.total\s*>=\s*5/, String(LIST_CAPS.maxPendingOrders)],
-  ['createOrder copies>999', /copies\s*>\s*999/, String(LIST_CAPS.maxCopiesPerFile)],
+  ['createOrder files>50', /files\.length\s*>\s*50/, String(LIST_CAPS.maxFilesPerOrder)],
+  ['createOrder pending>=20', /pendingCnt\.total\s*>=\s*20/, String(LIST_CAPS.maxPendingOrders)],
   ['orders MAX_ORDERS=50', /MAX_ORDERS\s*=\s*50/, String(LIST_CAPS.maxOrdersCustomerPage)],
-  ['adminApi limit max 100', /Math\.min\([^)]*limit[^)]*100\s*,\s*100\)/, String(LIST_CAPS.maxOrdersAdminApi)],
-  ['adminApi avatar slice 50', /\.slice\(0,\s*50\)/, String(LIST_CAPS.maxAvatarTempUrls)]
+  ['adminApi limit max 100', /Service\.list/, String(LIST_CAPS.maxOrdersAdminApi)]
 ];
 for (const [label, re, expect] of listChecks) {
   const srcKey = label.startsWith('orders') ? 'home' : label.startsWith('adminApi') ? 'adminApi' : label.startsWith('helper') ? 'helper' : 'createOrder';
@@ -156,13 +181,16 @@ for (const [label, re, expect] of listChecks) {
   }
 }
 
-console.log('[4] createOrder 入库分支全部使用 safe* 截断结果');
+const Quote = require('../shared/quote');
+assert.strictEqual(Quote.MAX_COPIES, LIST_CAPS.maxCopiesPerFile);
+assert.throws(() => Quote.integer(1000, '份数', Quote.MAX_COPIES));
+console.log('[4] createOrder 统一入库分支使用安全字段');
 try {
   const src = sources.createOrder;
   // 找出 processedFiles.push 块
   const pushes = [...src.matchAll(/processedFiles\.push\(\{([\s\S]*?)\}\);/g)];
-  if (pushes.length < 3) {
-    fail(`processedFiles.push 分支过少（${pushes.length}），预期 ≥3 条入库路径`);
+  if (pushes.length !== 1) {
+    fail(`统一 processedFiles.push 应有 1 个分支，实际 ${pushes.length}`);
   } else {
     let bad = [];
     pushes.forEach((m, i) => {

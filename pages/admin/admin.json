@@ -1,4 +1,7 @@
 {
-  "usingComponents": {},
-  "navigationBarTitleText": "管理后台"
+  "usingComponents": {
+    "milo-admin-dock": "../../components/milo-admin-dock/index"
+  },
+  "navigationBarTitleText": "打印队列",
+  "enablePullDownRefresh": true
 }

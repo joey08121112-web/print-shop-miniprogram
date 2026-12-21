@@ -1,0 +1,6 @@
+{
+  "name": "milo-customer-web-tests",
+  "private": true,
+  "scripts": { "test": "node run.cjs && node retention.cjs && node upload-feedback.cjs" },
+  "devDependencies": { "fake-indexeddb": "6.2.6" }
+}

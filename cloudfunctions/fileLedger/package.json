@@ -1,0 +1,9 @@
+{
+  "name": "fileLedger",
+  "version": "1.0.0",
+  "description": "可信文件台账：签发上传位（reserve）与确认上传归属（confirm）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

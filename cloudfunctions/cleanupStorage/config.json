@@ -6,7 +6,7 @@
     {
       "name": "dailyCleanPending",
       "type": "timer",
-      "config": "0 30 4 * * * *"
+      "config": "0 0 * * * * *"
     }
   ]
 }

@@ -1,0 +1,54 @@
+name: milo
+services:
+  web:
+    image: milo-web:${MILO_RELEASE:?release required}
+    build:
+      context: ../..
+      dockerfile: web-backend/Dockerfile
+    restart: unless-stopped
+    init: true
+    read_only: true
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 640m
+    pids_limit: 128
+    ports: ["127.0.0.1:8092:8092"]
+    volumes: ["/var/lib/milo/data:/data"]
+    tmpfs: ["/tmp:size=128m,mode=1777"]
+    environment:
+      MILO_ORIGIN: ${MILO_ORIGIN:?origin required}
+      MILO_ADMIN_HASH: ${MILO_ADMIN_HASH:?owner password hash required}
+      MILO_PREVIEW: "1"
+      WECHAT_APP_ID: ${WECHAT_APP_ID:-touristappid}
+      WECHAT_APP_SECRET: ${WECHAT_APP_SECRET:-}
+      MILO_PRINTER_TOKEN_SHA256: ${MILO_PRINTER_TOKEN_SHA256:-}
+      OFFICE_CONVERTER_URL: http://office:8080/convert
+      OFFICE_CONVERTER_TOKEN: ${OFFICE_CONVERTER_TOKEN:?converter token required}
+    networks: [edge,conversion]
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+  office:
+    image: milo-office:${MILO_RELEASE:?release required}
+    build: ../../office-converter
+    restart: unless-stopped
+    init: true
+    read_only: true
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 1024m
+    pids_limit: 128
+    tmpfs: ["/tmp:size=512m,mode=1777"]
+    environment:
+      HOME: /tmp
+      OFFICE_CONVERTER_TOKEN: ${OFFICE_CONVERTER_TOKEN:?converter token required}
+    networks: [conversion]
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+networks:
+  edge: {}
+  conversion:
+    internal: true

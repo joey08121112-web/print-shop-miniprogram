@@ -50,7 +50,92 @@
   "condition": {},
   "simulatorPluginLibVersion": {},
   "packOptions": {
-    "ignore": [],
+    "ignore": [
+      {
+        "type": "folder",
+        "value": "office-converter"
+      },
+      {
+        "type": "folder",
+        "value": "test/print-pdf"
+      },
+      {
+        "type": "folder",
+        "value": "交付/图片与PDF统一打印-2026-10-28"
+      },
+      {
+        "type": "folder",
+        "value": "web-backend"
+      },
+      {
+        "type": "folder",
+        "value": "customer-web"
+      },
+      {
+        "type": "folder",
+        "value": "test"
+      },
+      {
+        "type": "folder",
+        "value": "交付"
+      },
+      {
+        "type": "folder",
+        "value": "node_modules"
+      },
+      {
+        "type": "folder",
+        "value": ".git"
+      },
+      {
+        "type": "folder",
+        "value": ".mimosa"
+      },
+      {
+        "type": "folder",
+        "value": ".video_agent"
+      },
+      {
+        "type": "folder",
+        "value": "print-helper"
+      },
+      {
+        "type": "folder",
+        "value": "admin-web"
+      },
+      {
+        "type": "folder",
+        "value": "协作计划"
+      },
+      {
+        "type": "folder",
+        "value": "设计方案"
+      },
+      {
+        "type": "folder",
+        "value": "pages/order-payment"
+      },
+      {
+        "type": "folder",
+        "value": "pages/order-confirm"
+      },
+      {
+        "type": "folder",
+        "value": "images/shop-contact"
+      },
+      {
+        "type": "file",
+        "value": "images/qrcode.png"
+      },
+      {
+        "type": "file",
+        "value": "images/qrcode0.png"
+      },
+      {
+        "type": "file",
+        "value": "images/qrcode1.png"
+      }
+    ],
     "include": []
   },
   "editorSetting": {}

@@ -1,0 +1,451 @@
+@import "../../components/milo-ui/styles.wxss";
+/* 方案四 · 可视化缩略图画廊 + 双向联动选页抽屉（Claude 暖白极简风格，零动效仅保留转圈） */
+
+.milo.preview-page {
+  min-height: 100vh;
+  padding: 20rpx 32rpx calc(270rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+.milo.preview-page button::after { border: 0; }
+
+/* 顶部文件信息栏 */
+.pg-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 6rpx 4rpx 20rpx;
+  border-bottom: 1rpx solid var(--milo-hairline);
+}
+
+.pg-file-copy { flex: 1; min-width: 0; }
+.pg-file-name { display: block; font-size: 30rpx; font-weight: 500; line-height: 1.4; color: var(--milo-text); word-break: break-all; }
+.pg-file-sub { display: block; margin-top: 6rpx; font-size: 23rpx; color: var(--milo-secondary); }
+
+.milo .pg-pdf-btn {
+  width: auto; flex: none; margin: 0; min-height: 64rpx; height: 64rpx; line-height: 62rpx;
+  padding: 0 24rpx; border-radius: 999rpx;
+  background: var(--milo-capsule-bg); border: 1rpx solid var(--milo-capsule-border);
+  box-shadow: var(--milo-capsule-shadow);
+  font-size: 23rpx; font-weight: 500; color: var(--milo-text);
+  box-sizing: border-box; white-space: nowrap;
+}
+
+/* 多文件切换胶囊条：序号 + 真实文件名（单行省略）+ 选页摘要（不参与压缩） */
+.pg-file-tabs { width: 100%; margin-top: 18rpx; white-space: nowrap; }
+.pg-file-tabs-inner { display: flex; align-items: center; gap: 12rpx; padding-bottom: 4rpx; }
+.milo .pg-file-tab {
+  width: auto; flex: none; margin: 0; height: auto; min-height: 60rpx; line-height: 1.3;
+  display: inline-flex; align-items: center; gap: 8rpx;
+  max-width: 460rpx; padding: 8rpx 24rpx; border-radius: 999rpx;
+  background: var(--milo-surface); border: 1rpx solid var(--milo-card-border);
+  font-size: 23rpx; font-weight: 500; color: var(--milo-secondary);
+  box-sizing: border-box; white-space: nowrap;
+}
+.pg-file-tab-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pg-file-tab-meta { flex: none; font-size: 21rpx; color: var(--milo-secondary); }
+.milo .pg-file-tab.is-on {
+  background: var(--milo-ink-cta); color: var(--milo-ink-cta-text); border-color: var(--milo-ink-cta);
+}
+.milo .pg-file-tab.is-on .pg-file-tab-meta { color: var(--milo-ink-cta-text); opacity: 0.78; }
+
+/* 选页摘要与全选/反选 */
+.pg-status-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 14rpx;
+  margin-top: 20rpx; padding: 0 4rpx;
+}
+.pg-status-copy { flex: 1; min-width: 0; font-size: 24rpx; line-height: 1.45; }
+.pg-status-main { font-weight: 500; color: var(--milo-text); }
+.pg-status-main.is-danger { color: var(--milo-danger); }
+.pg-status-sub { color: var(--milo-secondary); margin-left: 6rpx; }
+
+.pg-quick-acts { display: flex; align-items: center; gap: 10rpx; flex: none; }
+.milo .pg-mini-pill {
+  width: auto; flex: none; margin: 0; height: 54rpx; min-height: 54rpx; line-height: 54rpx;
+  padding: 0 22rpx; border-radius: 999rpx;
+  background: var(--milo-stone-pill); color: var(--milo-secondary);
+  font-size: 22rpx; font-weight: 500; box-sizing: border-box;
+}
+.milo .pg-mini-pill.is-on { background: var(--milo-capsule-active); color: var(--milo-text); }
+
+.pg-partial-tip {
+  margin-top: 16rpx; padding: 14rpx 22rpx; border-radius: 22rpx;
+  background: var(--milo-selected); color: var(--milo-selected-ink);
+  font-size: 22rpx; line-height: 1.5;
+}
+
+/* 画廊视图切换：按纸张看 / 按原页看 */
+.pg-view-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12rpx;
+  margin-top: 16rpx; padding: 0 4rpx;
+}
+.pg-view-seg { display: inline-flex; gap: 2rpx; padding: 4rpx; border-radius: 999rpx; background: var(--milo-sunk); flex: none; }
+.milo .pg-view-btn {
+  width: auto; flex: none; margin: 0; height: 52rpx; min-height: 52rpx; line-height: 52rpx;
+  padding: 0 20rpx; border-radius: 999rpx;
+  background: transparent; color: var(--milo-secondary);
+  font-size: 22rpx; font-weight: 500; box-sizing: border-box;
+}
+.milo .pg-view-btn.is-on { background: var(--milo-surface); color: var(--milo-text); box-shadow: var(--milo-shadow-xs); }
+.pg-view-meta { flex: none; font-size: 22rpx; color: var(--milo-secondary); font-variant-numeric: tabular-nums; }
+
+.pg-detect-banner {
+  margin-top: 16rpx; padding: 16rpx 22rpx; border-radius: 22rpx;
+  background: var(--milo-selected); color: var(--milo-selected-ink);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12rpx;
+}
+.pg-detect-text { flex: 1; min-width: 280rpx; font-size: 22rpx; line-height: 1.5; }
+.pg-detect-acts { display: flex; align-items: center; gap: 10rpx; flex: none; }
+.milo .pg-detect-btn {
+  width: auto; flex: none; margin: 0; height: 50rpx; min-height: 50rpx; line-height: 50rpx;
+  padding: 0 18rpx; border-radius: 999rpx;
+  background: var(--milo-surface); color: var(--milo-text);
+  font-size: 21rpx; font-weight: 500; box-sizing: border-box; white-space: nowrap;
+}
+.milo .pg-detect-btn.is-primary { background: var(--milo-primary); color: var(--milo-white); }
+
+.pg-loading-strip, .pg-hint-strip {
+  margin-top: 16rpx; padding: 14rpx 22rpx; border-radius: 22rpx;
+  background: var(--milo-stone-pill); color: var(--milo-secondary);
+  font-size: 22rpx; line-height: 1.5;
+  display: flex; align-items: center; justify-content: space-between; gap: 14rpx;
+}
+.pg-hint-text { flex: 1; min-width: 0; }
+.milo .pg-retry-btn {
+  width: auto; flex: none; margin: 0; height: 48rpx; min-height: 48rpx; line-height: 46rpx;
+  padding: 0 20rpx; border-radius: 999rpx;
+  background: var(--milo-surface); border: 1rpx solid var(--milo-card-border);
+  color: var(--milo-text); font-size: 21rpx; font-weight: 500; box-sizing: border-box; white-space: nowrap;
+}
+
+/* 按纸张看：每张纸一组（正面 + 背面 / 背面留白占位） */
+.pg-sheet-group {
+  margin-top: 20rpx; padding: 16rpx;
+  border-radius: 32rpx;
+  background: var(--milo-surface); border: 1rpx solid var(--milo-card-border);
+}
+.pg-sheet-group.is-single { background: var(--milo-selected); border-color: var(--milo-selected-border); }
+.pg-sheet-group.is-dropped { border-style: dashed; }
+.pg-sheet-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12rpx;
+  margin-bottom: 14rpx; padding: 0 6rpx;
+}
+.pg-sheet-title { flex: none; font-size: 23rpx; font-weight: 500; color: var(--milo-text); }
+.pg-sheet-note { min-width: 0; font-size: 22rpx; color: var(--milo-secondary); text-align: right; font-variant-numeric: tabular-nums; }
+.pg-sheet-note.is-accent { color: var(--milo-selected-ink); font-weight: 500; }
+.pg-sheet-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16rpx; }
+.pg-blank {
+  border-radius: 30rpx;
+  border: 2rpx dashed var(--milo-divider);
+  background: var(--milo-sunk);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8rpx;
+  padding: 20rpx; text-align: center; box-sizing: border-box;
+}
+.pg-blank-title { font-size: 23rpx; font-weight: 500; color: var(--milo-text-soft); }
+.pg-blank-sub { font-size: 21rpx; color: var(--milo-secondary); line-height: 1.45; }
+
+/* 2 列 A4 缩略图画廊 */
+.pg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20rpx;
+  margin-top: 22rpx;
+}
+
+.pg-card {
+  position: relative;
+  border-radius: 30rpx;
+  padding: 12rpx;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.pg-card.is-selected {
+  background: var(--milo-surface);
+  border: 2rpx solid var(--milo-text);
+  box-shadow: var(--milo-card-shadow);
+}
+.pg-card.is-selected.is-single { border-color: var(--milo-primary); }
+.pg-card.is-off {
+  background: var(--milo-sunk);
+  border: 2rpx dashed var(--milo-divider);
+}
+
+.pg-paper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1.36;
+  border-radius: 20rpx;
+  overflow: hidden;
+  background: var(--milo-surface);
+  border: 1rpx solid var(--milo-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pg-paper.is-landscape { aspect-ratio: 4 / 3; }
+.pg-paper.is-bw { filter: grayscale(1) contrast(1.04); }
+.pg-paper.is-dim { opacity: 0.36; }
+
+.pg-img { width: 100%; height: 100%; display: block; }
+
+.pg-placeholder {
+  width: 100%; height: 100%;
+  padding: 28rpx 22rpx; box-sizing: border-box;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.pg-placeholder-num { font-family: var(--milo-serif); font-size: 40rpx; font-weight: 500; color: var(--milo-text); }
+.pg-placeholder-lines { display: flex; flex-direction: column; gap: 12rpx; }
+.pg-line { height: 6rpx; border-radius: 999rpx; background: var(--milo-hairline); width: 82%; }
+.pg-line.is-long { width: 100%; background: var(--milo-divider); }
+.pg-line.is-short { width: 52%; }
+
+.pg-check {
+  position: absolute; top: 22rpx; right: 22rpx;
+  width: 42rpx; height: 42rpx; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22rpx; font-weight: 600;
+  background: var(--milo-capsule-bg);
+  border: 2rpx solid var(--milo-step-idle);
+  color: transparent;
+  box-sizing: border-box;
+}
+.pg-check.is-on {
+  background: var(--milo-ink-cta);
+  border-color: var(--milo-ink-cta);
+  color: var(--milo-ink-cta-text);
+}
+
+/* 卡片底栏只有一行：左页码，右两颗常驻小圆片「彩/黑」「单面/双面」（该页已勾选才显示）。
+   整条区域拦截冒泡，按钮间空隙点偏不会触发整页取消打印。 */
+.pg-card-foot { margin-top: 12rpx; padding: 0 4rpx; }
+.pg-card-row { display: flex; align-items: center; justify-content: space-between; gap: 8rpx; min-height: 56rpx; }
+.pg-num { min-width: 0; font-size: 22rpx; font-weight: 500; color: var(--milo-text); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pg-card.is-off .pg-num { color: var(--milo-secondary); }
+
+.pg-card-acts { display: flex; align-items: center; gap: 8rpx; flex: none; }
+/* 小圆片：未选中是石色；「彩」点亮用青蓝，「单面」点亮用陶土色 */
+.milo .pg-tag-btn {
+  flex: none; width: auto; min-width: 56rpx; margin: 0; height: 56rpx; min-height: 56rpx; line-height: 56rpx;
+  padding: 0 16rpx; border-radius: 999rpx;
+  background: var(--milo-stone-pill); color: var(--milo-text-soft);
+  font-size: 22rpx; font-weight: 600; box-sizing: border-box; white-space: nowrap;
+}
+.milo .pg-tag-btn.is-color { background: var(--milo-info); color: var(--milo-white); }
+.milo .pg-tag-btn.is-single { background: var(--milo-primary); color: var(--milo-white); }
+
+/* 放大入口：缩到缩略图左上角（右上角是勾选标记），不再占底栏一行 */
+.milo .pg-zoom-btn {
+  position: absolute; top: 22rpx; left: 22rpx; z-index: 1;
+  width: auto; flex: none; margin: 0; height: 44rpx; min-height: 44rpx; line-height: 44rpx;
+  padding: 0 16rpx; border-radius: 999rpx;
+  background: var(--milo-surface); border: 1rpx solid var(--milo-card-border);
+  color: var(--milo-text-soft); font-size: 20rpx; font-weight: 500; box-sizing: border-box;
+  box-shadow: var(--milo-shadow-xs);
+}
+
+.milo .pg-more-btn {
+  width: 100%; margin: 24rpx 0 0; height: 80rpx; min-height: 80rpx; line-height: 78rpx;
+  padding: 0 28rpx; border-radius: 999rpx;
+  background: var(--milo-capsule-bg); border: 1rpx solid var(--milo-capsule-border);
+  color: var(--milo-text); font-size: 25rpx; font-weight: 500; box-sizing: border-box;
+}
+
+/* 失效降级卡片 */
+.p-group { background: var(--milo-surface); border: 1rpx solid var(--milo-card-border); border-radius: 36rpx; padding: 30rpx; margin-top: 24rpx; }
+.milo .p-open-btn { width: 100%; height: 84rpx; min-height: 84rpx; margin: 20rpx 0 0; padding: 0 32rpx; border-radius: 999rpx; background: var(--milo-ink-cta); color: var(--milo-ink-cta-text); font-size: 27rpx; font-weight: 500; line-height: 84rpx; }
+
+/* 底部悬浮玻璃操作坞 */
+.pg-dock {
+  position: fixed; left: 24rpx; right: 24rpx; bottom: calc(20rpx + env(safe-area-inset-bottom)); z-index: 800;
+  border-radius: 36rpx; padding: 20rpx 22rpx;
+  background: var(--milo-capsule-bg);
+  border: 1rpx solid var(--milo-capsule-border);
+  box-shadow: var(--milo-capsule-shadow);
+  backdrop-filter: blur(32rpx); -webkit-backdrop-filter: blur(32rpx);
+  box-sizing: border-box;
+}
+
+.milo .pg-dock-spec {
+  width: 100%; margin: 0 0 18rpx; min-height: 68rpx; padding: 14rpx 22rpx;
+  border-radius: 24rpx; background: var(--milo-stone-pill);
+  display: flex; align-items: center; justify-content: space-between; gap: 14rpx;
+  line-height: 1.35; box-sizing: border-box;
+}
+.pg-dock-spec-text { flex: 1; min-width: 0; font-size: 24rpx; font-weight: 500; color: var(--milo-text); text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pg-dock-spec-cta { flex: none; font-size: 22rpx; font-weight: 500; color: var(--milo-primary); white-space: nowrap; }
+
+.pg-dock-row { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; }
+.pg-dock-price-box { display: flex; flex-direction: column; min-width: 0; }
+.pg-dock-k { font-size: 21rpx; color: var(--milo-secondary); }
+.pg-dock-v { font-family: var(--milo-serif); font-size: 42rpx; font-weight: 500; color: var(--milo-text); line-height: 1.15; font-variant-numeric: tabular-nums; }
+
+.pg-dock-btns { display: flex; align-items: center; gap: 12rpx; flex: none; }
+.milo .pg-btn-add {
+  width: auto; flex: none; margin: 0; height: 80rpx; min-height: 80rpx; line-height: 80rpx;
+  padding: 0 28rpx; border-radius: 999rpx;
+  background: var(--milo-stone-pill); color: var(--milo-text);
+  font-size: 25rpx; font-weight: 500; box-sizing: border-box; white-space: nowrap;
+}
+.milo .pg-btn-done {
+  width: auto; flex: none; margin: 0; height: 80rpx; min-height: 80rpx; line-height: 80rpx;
+  padding: 0 34rpx; border-radius: 999rpx;
+  background: var(--milo-ink-cta); color: var(--milo-ink-cta-text);
+  font-size: 26rpx; font-weight: 500; box-sizing: border-box; white-space: nowrap;
+}
+.milo .pg-btn-done[disabled] { opacity: 0.4; }
+
+/* 方案四双向联动选页抽屉 */
+.pg-drawer-mask {
+  position: fixed; inset: 0; z-index: 1200;
+  background: var(--milo-backdrop);
+  display: flex; align-items: flex-end;
+}
+
+.pg-drawer {
+  width: 100%; max-height: 78vh;
+  background: var(--milo-surface);
+  border-radius: 40rpx 40rpx 0 0;
+  box-shadow: var(--milo-shadow-bar);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+
+.pg-drawer-handle { width: 72rpx; height: 8rpx; border-radius: 999rpx; background: var(--milo-divider); margin: 18rpx auto 10rpx; }
+
+.pg-drawer-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 16rpx;
+  padding: 6rpx 36rpx 22rpx;
+  border-bottom: 1rpx solid var(--milo-hairline);
+}
+.pg-drawer-title-wrap { display: flex; flex-direction: column; gap: 4rpx; }
+.pg-drawer-title { font-family: var(--milo-serif); font-size: 38rpx; font-weight: 500; color: var(--milo-text); }
+.pg-drawer-sub { font-size: 22rpx; color: var(--milo-secondary); }
+
+.milo .pg-drawer-close {
+  width: auto; flex: none; margin: 0; height: 60rpx; min-height: 60rpx; line-height: 60rpx;
+  padding: 0 24rpx; border-radius: 999rpx;
+  background: var(--milo-stone-pill); color: var(--milo-text);
+  font-size: 23rpx; font-weight: 500; box-sizing: border-box;
+}
+
+/* 抽屉滚动区：scroll-view 要求 WXSS 给固定 height，这里改用普通 view + max-height + overflow-y；
+   300rpx = 把手 36 + 标题栏 123 + 底栏 125（实测 286rpx）+ 14rpx 余量，宁可抽屉矮几像素也不裁掉内容 */
+.pg-drawer-body { min-height: 0; max-height: calc(78vh - 300rpx - env(safe-area-inset-bottom)); overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 24rpx 36rpx; box-sizing: border-box; }
+.pg-sec { margin-bottom: 28rpx; }
+.pg-sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14rpx; }
+.pg-sec-label { font-size: 26rpx; font-weight: 500; color: var(--milo-text); }
+.pg-sec-meta { font-size: 22rpx; color: var(--milo-secondary); }
+
+.pg-seg {
+  display: grid; gap: 6rpx; padding: 6rpx;
+  border-radius: 999rpx; background: var(--milo-sunk);
+}
+.pg-seg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pg-seg-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pg-seg-compact { width: 256rpx; flex: none; }
+
+.milo .pg-seg-btn {
+  width: 100%; min-width: 0; margin: 0; height: 68rpx; min-height: 68rpx; line-height: 68rpx;
+  padding: 0 12rpx; border-radius: 999rpx;
+  background: transparent; color: var(--milo-secondary);
+  font-size: 24rpx; font-weight: 500; box-sizing: border-box;
+}
+.milo .pg-seg-btn.is-on {
+  background: var(--milo-surface); color: var(--milo-text);
+  box-shadow: var(--milo-shadow-xs);
+}
+
+.pg-range-pair {
+  margin-top: 18rpx; padding: 18rpx 22rpx; border-radius: 24rpx;
+  background: var(--milo-background);
+  display: flex; align-items: center; justify-content: center; gap: 16rpx;
+}
+.pg-range-word { font-size: 25rpx; color: var(--milo-secondary); }
+.pg-range-num {
+  width: 120rpx; height: 72rpx; text-align: center;
+  border-radius: 18rpx; background: var(--milo-surface);
+  border: 1rpx solid var(--milo-divider);
+  font-size: 28rpx; font-weight: 500; color: var(--milo-text);
+  box-sizing: border-box;
+}
+
+.pg-input-wrap { margin-top: 16rpx; }
+.pg-text-input {
+  width: 100%; height: 78rpx; padding: 0 24rpx;
+  border-radius: 22rpx; background: var(--milo-background);
+  border: 1rpx solid var(--milo-divider);
+  font-size: 26rpx; color: var(--milo-text); box-sizing: border-box;
+}
+.pg-field-hint { display: block; margin-top: 8rpx; font-size: 22rpx; color: var(--milo-secondary); line-height: 1.45; }
+
+.pg-inline-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16rpx;
+  padding: 20rpx 0; border-top: 1rpx solid var(--milo-hairline);
+}
+.pg-inline-copy { display: flex; flex-direction: column; min-width: 0; }
+
+.pg-stepper {
+  display: inline-flex; align-items: center; gap: 14rpx;
+  padding: 6rpx; border-radius: 999rpx; background: var(--milo-sunk); flex: none;
+}
+.milo .pg-step-btn {
+  width: 64rpx; height: 64rpx; min-height: 64rpx; line-height: 64rpx;
+  margin: 0; padding: 0; border-radius: 50%;
+  background: var(--milo-surface); color: var(--milo-text);
+  font-size: 32rpx; font-weight: 500;
+}
+.milo .pg-step-btn[disabled] { opacity: 0.38; }
+.pg-step-val { min-width: 56rpx; text-align: center; font-size: 28rpx; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--milo-text); }
+
+.pg-drawer-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 16rpx;
+  padding: 20rpx 36rpx calc(24rpx + env(safe-area-inset-bottom));
+  border-top: 1rpx solid var(--milo-hairline);
+  background: var(--milo-surface);
+}
+
+/* 单页放大灯箱 */
+.pg-zoom-mask {
+  position: fixed; inset: 0; z-index: 1500;
+  background: var(--milo-toast-bg);
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: calc(28rpx + env(safe-area-inset-top)) 32rpx calc(28rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+.pg-zoom-top { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; }
+.pg-zoom-title { font-size: 26rpx; font-weight: 500; color: var(--milo-toast-ink); }
+.pg-zoom-top-acts { display: flex; align-items: center; gap: 12rpx; }
+.milo .pg-zoom-ghost {
+  width: auto; flex: none; margin: 0; height: 60rpx; min-height: 60rpx; line-height: 60rpx;
+  padding: 0 22rpx; border-radius: 999rpx;
+  background: var(--milo-capsule-active); color: var(--milo-toast-ink);
+  font-size: 23rpx; font-weight: 500; box-sizing: border-box;
+}
+
+.pg-zoom-stage {
+  flex: 1; min-height: 0; margin: 28rpx 0;
+  border-radius: 28rpx; overflow: hidden;
+  background: var(--milo-surface);
+  display: flex; align-items: center; justify-content: center;
+}
+.pg-zoom-img { width: 100%; height: 100%; }
+.pg-zoom-img.is-bw { filter: grayscale(1) contrast(1.04); }
+
+.pg-zoom-foot { display: flex; align-items: center; gap: 12rpx; }
+.milo .pg-zoom-nav {
+  width: auto; flex: none; margin: 0; height: 80rpx; min-height: 80rpx; line-height: 80rpx;
+  padding: 0 26rpx; border-radius: 999rpx;
+  background: var(--milo-capsule-active); color: var(--milo-toast-ink);
+  font-size: 24rpx; font-weight: 500; box-sizing: border-box;
+}
+.milo .pg-zoom-nav[disabled] { opacity: 0.35; }
+.milo .pg-zoom-toggle {
+  flex: 1; width: auto; min-width: 0; margin: 0; height: 80rpx; min-height: 80rpx; line-height: 80rpx;
+  padding: 0 24rpx; border-radius: 999rpx;
+  background: var(--milo-primary); color: var(--milo-white);
+  font-size: 25rpx; font-weight: 500; box-sizing: border-box;
+}
+.milo .pg-zoom-toggle.is-on { background: var(--milo-surface); color: var(--milo-text); }

@@ -1,0 +1,17 @@
+PRAGMA journal_mode=WAL;
+PRAGMA foreign_keys=ON;
+PRAGMA busy_timeout=5000;
+CREATE TABLE IF NOT EXISTS migrations(version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS sessions(token_hash TEXT PRIMARY KEY, owner TEXT NOT NULL, csrf TEXT NOT NULL, admin INTEGER NOT NULL DEFAULT 0, expires INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS uploads(id TEXT PRIMARY KEY, owner TEXT NOT NULL, name TEXT NOT NULL, pages INTEGER NOT NULL, hash TEXT NOT NULL, uploaded_at TEXT NOT NULL, expires INTEGER NOT NULL, deleted INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS uploads_expiry ON uploads(deleted,expires);
+CREATE TABLE IF NOT EXISTS quotes(id TEXT PRIMARY KEY, owner TEXT NOT NULL, digest TEXT NOT NULL, payload TEXT NOT NULL, expires INTEGER NOT NULL, pricing_version INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY, owner TEXT NOT NULL, request_id TEXT NOT NULL, request_digest TEXT NOT NULL, payload TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE(owner,request_id));
+CREATE TABLE IF NOT EXISTS order_files(order_id TEXT NOT NULL REFERENCES orders(id), upload_id TEXT NOT NULL REFERENCES uploads(id), PRIMARY KEY(order_id,upload_id));
+CREATE TABLE IF NOT EXISTS retired_requests(owner TEXT NOT NULL, request_id TEXT NOT NULL, PRIMARY KEY(owner,request_id));
+CREATE TABLE IF NOT EXISTS settings(id INTEGER PRIMARY KEY CHECK(id=1), payload TEXT NOT NULL);
+INSERT OR IGNORE INTO migrations VALUES(1,strftime('%Y-%m-%dT%H:%M:%fZ','now'));
+CREATE TABLE IF NOT EXISTS mini_users(owner TEXT PRIMARY KEY, nickname TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS mini_sessions(token_hash TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES mini_users(owner), expires INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS mini_login_codes(code_hash TEXT PRIMARY KEY, expires INTEGER NOT NULL);
+INSERT OR IGNORE INTO migrations VALUES(2,strftime('%Y-%m-%dT%H:%M:%fZ','now'));

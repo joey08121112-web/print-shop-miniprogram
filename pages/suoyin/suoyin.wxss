@@ -1,0 +1,231 @@
+@import "../../components/milo-ui/styles.wxss";
+/* 缩印页 · milo 风格：白卡分区（文字 / 预览 / 参数），底部「去打印」避开悬浮 Dock。
+   颜色一律走 --milo-* 变量（深浅色自适应）；画布里的白纸黑字是纸面内容，按纸面原样显示。 */
+
+.milo.with-tabs.suoyin {
+  padding-bottom: calc(360rpx + env(safe-area-inset-bottom));
+}
+
+.suoyin .sy-card {
+  background: var(--milo-surface);
+  border: 1rpx solid var(--milo-divider);
+  border-radius: 36rpx;
+  padding: 32rpx;
+  margin-bottom: 28rpx;
+  box-shadow: var(--milo-shadow-xs);
+  box-sizing: border-box;
+}
+
+/* 卡片头 */
+.suoyin .sy-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16rpx; margin-bottom: 20rpx; }
+.suoyin .sy-title { font-family: var(--milo-serif); font-size: 32rpx; font-weight: 500; color: var(--milo-text); }
+.suoyin .sy-counter { flex-shrink: 0; font-size: 22rpx; color: var(--milo-secondary); font-variant-numeric: tabular-nums; }
+.suoyin .sy-counter.is-over { color: var(--milo-danger); font-weight: 600; }
+.suoyin .sy-summary { flex-shrink: 0; font-size: 22rpx; color: var(--milo-secondary); font-variant-numeric: tabular-nums; }
+
+/* ===== 输入区 ===== */
+.suoyin .sy-textarea {
+  width: 100%; min-height: 300rpx; padding: 24rpx;
+  border-radius: 20rpx; background: var(--milo-sunk);
+  border: 1rpx solid var(--milo-hairline);
+  font-size: 28rpx; line-height: 1.65; box-sizing: border-box;
+}
+.suoyin .sy-textarea-placeholder { display: block; height: 300rpx; }
+.suoyin .sy-placeholder { color: var(--milo-secondary); }
+.suoyin .sy-editor-foot { display: flex; align-items: center; gap: 16rpx; margin-top: 18rpx; }
+.suoyin .sy-import {
+  width: auto; flex: none; min-height: 64rpx; line-height: 62rpx; padding: 0 26rpx;
+  border-radius: 16rpx; border: 1rpx solid var(--milo-divider);
+  background: var(--milo-surface); color: var(--milo-text);
+  font-size: 25rpx; font-weight: 500;
+}
+.suoyin .sy-import-note { flex: 1; min-width: 0; font-size: 22rpx; line-height: 1.5; color: var(--milo-secondary); text-align: right; }
+.suoyin .sy-alert { display: flex; align-items: flex-start; gap: 14rpx; margin-top: 20rpx; padding: 18rpx 22rpx; border-radius: 18rpx; background: var(--milo-danger-bg); }
+.suoyin .sy-alert-text { flex: 1; min-width: 0; font-size: 24rpx; line-height: 1.55; color: var(--milo-danger); word-break: break-all; }
+.suoyin .sy-alert-close { flex-shrink: 0; padding: 0 6rpx; font-size: 32rpx; line-height: 1.2; color: var(--milo-danger); opacity: .7; }
+
+/* ===== 预览区 ===== */
+.suoyin .sy-preview { position: relative; }
+.suoyin .sy-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; flex-wrap: wrap; margin-bottom: 16rpx; }
+.suoyin .sy-pagenav, .suoyin .sy-zoomrow { display: flex; align-items: center; gap: 10rpx; }
+.suoyin .sy-nav-btn {
+  width: 56rpx; min-width: 56rpx; height: 56rpx; min-height: 56rpx; padding: 0;
+  border-radius: 14rpx; background: var(--milo-sunk); color: var(--milo-text);
+  font-size: 32rpx; font-weight: 400; line-height: 54rpx;
+}
+.suoyin .sy-page-indicator { min-width: 150rpx; text-align: center; font-size: 23rpx; color: var(--milo-secondary); font-variant-numeric: tabular-nums; }
+.suoyin .sy-zoom-val { min-width: 70rpx; text-align: center; font-size: 22rpx; color: var(--milo-secondary); font-variant-numeric: tabular-nums; }
+.suoyin .sy-fit-btn {
+  width: auto; flex: none; height: 56rpx; min-height: 56rpx; line-height: 54rpx; padding: 0 20rpx;
+  border-radius: 999rpx; border: 1rpx solid var(--milo-divider);
+  background: var(--milo-surface); color: var(--milo-text-soft);
+  font-size: 22rpx; font-weight: 500;
+}
+.suoyin .sy-clear-btn { color: var(--milo-secondary); }
+
+.suoyin .sy-stage-wrap { position: relative; }
+.suoyin .sy-canvas-scroll { width: 100%; }
+.suoyin .sy-canvas-inner { padding: 12px; box-sizing: border-box; display: flex; }
+.suoyin .sy-stage {
+  position: relative; flex: none; overflow: hidden;
+  border-radius: 4px; background: #FFFFFF;
+  box-shadow: var(--milo-shadow-card);
+}
+.suoyin .sy-canvas { display: block; transform-origin: top left; }
+.suoyin .sy-render-badge {
+  position: absolute; top: 10rpx; right: 10rpx; z-index: 2;
+  display: flex; align-items: center; gap: 10rpx; padding: 8rpx 18rpx;
+  border-radius: 999rpx; background: var(--milo-toast-bg); color: var(--milo-toast-ink); font-size: 22rpx;
+}
+.suoyin .sy-badge-spinner { width: 22rpx; height: 22rpx; border-width: 3rpx; border-color: var(--milo-toast-bg); border-top-color: currentColor; }
+.suoyin .sy-note { margin-top: 16rpx; font-size: 22rpx; line-height: 1.6; color: var(--milo-secondary); }
+
+/* 预览的占位状态（空 / 排版中 / 出错） */
+.suoyin .sy-state { display: flex; flex-direction: column; align-items: center; gap: 12rpx; padding: 64rpx 0; text-align: center; }
+.suoyin .sy-state-spinner { width: 36rpx; height: 36rpx; border-width: 4rpx; }
+.suoyin .sy-state-title { font-size: 28rpx; font-weight: 500; color: var(--milo-text); }
+.suoyin .sy-state-desc { max-width: 480rpx; font-size: 24rpx; line-height: 1.6; color: var(--milo-secondary); }
+.suoyin .sy-retry {
+  width: auto; margin-top: 8rpx; min-height: 64rpx; line-height: 62rpx; padding: 0 30rpx;
+  border-radius: 999rpx; border: 1rpx solid var(--milo-divider);
+  background: var(--milo-surface); color: var(--milo-text);
+  font-size: 24rpx; font-weight: 500;
+}
+.suoyin .sy-empty-sheet {
+  display: flex; gap: 10rpx; width: 220rpx; height: 300rpx; padding: 24rpx 20rpx; margin-bottom: 12rpx;
+  border: 1rpx solid var(--milo-divider); border-radius: 10rpx;
+  background: var(--milo-surface); box-shadow: var(--milo-shadow-xs); box-sizing: border-box;
+}
+.suoyin .sy-empty-col { flex: 1; border-radius: 4rpx; background: var(--milo-sunk); }
+
+/* ===== 参数区 ===== */
+.suoyin .sy-switch-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 20rpx;
+  padding: 8rpx 0 24rpx; border-bottom: 1rpx solid var(--milo-hairline);
+}
+.suoyin .sy-switch-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4rpx; }
+.suoyin .sy-switch-title { font-size: 28rpx; font-weight: 500; color: var(--milo-text); }
+.suoyin .sy-switch-desc { font-size: 22rpx; line-height: 1.5; color: var(--milo-secondary); }
+.suoyin .sy-switch {
+  position: relative; width: 88rpx; height: 50rpx; border-radius: 999rpx;
+  background: var(--milo-step-idle); flex-shrink: 0;
+  transition: background-color .18s ease;
+}
+.suoyin .sy-switch.is-on { background: var(--milo-primary); }
+.suoyin .sy-switch-thumb {
+  position: absolute; top: 4rpx; left: 4rpx; width: 42rpx; height: 42rpx; border-radius: 50%;
+  background: #FFFFFF; box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, .18);
+  transition: transform .18s ease;
+}
+.suoyin .sy-switch.is-on .sy-switch-thumb { transform: translateX(38rpx); }
+
+.suoyin .sy-param {
+  display: flex; align-items: center; justify-content: space-between; gap: 16rpx;
+  padding: 24rpx 0; border-bottom: 1rpx solid var(--milo-hairline);
+}
+.suoyin .sy-param-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2rpx; }
+.suoyin .sy-param-label { font-size: 26rpx; color: var(--milo-text); }
+.suoyin .sy-param-auto { font-size: 21rpx; color: var(--milo-primary); font-weight: 500; }
+.suoyin .sy-stepper { display: flex; align-items: center; gap: 8rpx; flex: none; }
+.suoyin .sy-step-btn {
+  width: 64rpx; min-width: 64rpx; height: 64rpx; min-height: 64rpx; padding: 0;
+  border-radius: 16rpx; background: var(--milo-sunk); color: var(--milo-text);
+  font-size: 36rpx; font-weight: 400; line-height: 60rpx;
+}
+.suoyin .sy-step-btn:active { background: var(--milo-selected); }
+.suoyin .sy-step-val { min-width: 130rpx; text-align: center; font-size: 27rpx; font-weight: 600; color: var(--milo-text); font-variant-numeric: tabular-nums; }
+.suoyin .sy-step-unit { margin-left: 6rpx; font-size: 20rpx; font-weight: 400; color: var(--milo-secondary); }
+
+.suoyin .sy-chips { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10rpx; }
+.suoyin .sy-chip {
+  width: auto; flex: none; min-height: 60rpx; margin: 0; padding: 0 22rpx; line-height: 58rpx;
+  border-radius: 999rpx; border: 1rpx solid var(--milo-divider);
+  background: transparent; color: var(--milo-text-soft);
+  font-size: 24rpx; font-weight: 500;
+}
+.suoyin .sy-chip.is-on { background: var(--milo-selected); border-color: var(--milo-selected-border); color: var(--milo-selected-ink); font-weight: 600; }
+
+.suoyin .sy-footnote { margin-top: 20rpx; font-size: 21rpx; line-height: 1.6; color: var(--milo-secondary); }
+
+/* ===== 底部悬浮胶囊「导出文件 + 去打印」（对齐底部 Dock 圆润风格，去掉整行长条） ===== */
+.milo.with-tabs.suoyin .fixed-bar.sy-action-bar {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  bottom: calc(148rpx + max(16rpx, calc(env(safe-area-inset-bottom) - 34rpx)));
+  width: auto;
+  max-width: calc(100% - 64rpx);
+  padding: 10rpx;
+  border-radius: 999rpx;
+  border: 1rpx solid rgba(31, 30, 29, 0.08);
+  background: rgba(255, 253, 249, 0.94);
+  backdrop-filter: blur(36rpx);
+  -webkit-backdrop-filter: blur(36rpx);
+  box-shadow:
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.92),
+    0 8rpx 28rpx rgba(31, 30, 29, 0.08),
+    0 2rpx 6rpx rgba(31, 30, 29, 0.04);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  box-sizing: border-box;
+}
+.suoyin .sy-bar-actions { display: flex; align-items: center; gap: 10rpx; }
+.suoyin .fixed-bar .sy-export-btn,
+.suoyin .fixed-bar .sy-print-btn {
+  flex: none;
+  width: auto;
+  min-width: 196rpx;
+  margin: 0;
+  min-height: 78rpx;
+  height: 78rpx;
+  line-height: 76rpx;
+  padding: 0 36rpx;
+  border-radius: 999rpx;
+  font-size: 27rpx;
+  font-weight: 600;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+.suoyin .fixed-bar .sy-export-btn {
+  background: transparent;
+  color: var(--milo-text);
+  border: 1rpx solid transparent;
+}
+.suoyin .fixed-bar .sy-export-btn:active { background: var(--milo-sunk); }
+.suoyin .fixed-bar .sy-export-btn[disabled] {
+  opacity: 0.45;
+  background: transparent;
+  color: var(--milo-secondary);
+  border-color: transparent;
+}
+.suoyin .fixed-bar .sy-print-btn[disabled] {
+  opacity: 1;
+  background: var(--milo-sunk);
+  color: var(--milo-secondary);
+  border: 1rpx solid var(--milo-divider);
+}
+
+/* ===== 放大查看整页 / 放大编辑（全屏遮罩，高于 fixed-bar 800 与 tab-bar 999） ===== */
+.suoyin .sy-fullmask { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 1800; display: flex; flex-direction: column; background: var(--milo-background); }
+.suoyin .sy-fullbar { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; padding: calc(env(safe-area-inset-top) + 16rpx) 24rpx 14rpx; border-bottom: 1rpx solid var(--milo-divider); background: var(--milo-background); }
+.suoyin .sy-fullnav { display: flex; align-items: center; gap: 8rpx; }
+.suoyin .sy-fullpage { font-size: 24rpx; color: var(--milo-secondary); font-variant-numeric: tabular-nums; }
+.suoyin .sy-fulltools { display: flex; align-items: center; gap: 8rpx; flex: none; }
+.suoyin .sy-fullbody { flex: 1; min-height: 0; }
+.suoyin .sy-fullscroll { width: 100%; height: 100%; }
+.suoyin .sy-fullscroll-inner { min-width: 100%; min-height: 100%; padding: 24rpx; box-sizing: border-box; display: flex; align-items: flex-start; justify-content: center; }
+.suoyin .sy-fullclose {
+  width: 56rpx; min-width: 56rpx; height: 56rpx; min-height: 56rpx; padding: 0; margin: 0;
+  border-radius: 14rpx; border: 1rpx solid var(--milo-divider); background: transparent; color: var(--milo-text);
+  font-size: 34rpx; line-height: 52rpx;
+}
+.suoyin .sy-fullhint { padding: 12rpx 24rpx calc(env(safe-area-inset-bottom) + 16rpx); text-align: center; font-size: 21rpx; color: var(--milo-secondary); background: var(--milo-background); border-top: 1rpx solid var(--milo-divider); }
+
+/* ===== 放大编辑文字（全屏遮罩） ===== */
+.suoyin .sy-headtools { display: flex; align-items: center; gap: 12rpx; flex-shrink: 0; }
+.suoyin .sy-editbody { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 20rpx 24rpx 0; background: var(--milo-background); }
+.suoyin .sy-edit-textarea { flex: 1; min-height: 0; width: 100%; padding: 24rpx; box-sizing: border-box; border-radius: 20rpx; background: var(--milo-sunk); border: 1rpx solid var(--milo-hairline); font-size: 30rpx; line-height: 1.7; }
+.suoyin .sy-editdone { margin: 20rpx 0 calc(env(safe-area-inset-bottom) + 20rpx); }
+.suoyin .sy-editdone.sy-print-btn { width: 100%; }

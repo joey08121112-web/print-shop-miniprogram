@@ -18,9 +18,18 @@ cloudfunctions/*/node_modules/
 
 # 其他助手工具的会话记录
 .workbuddy/
+.zcode/
+.mimosa/
+.video_agent/
+
+# Cloudflare Wrangler 本地缓存（工具自动生成）
+.wrangler/
 
 # 收款二维码（真实个人收款码，含个人信息，不入库）
 # 本地文件保留，小程序打包不受影响；新环境部署时需手动放回这三张图
 images/qrcode.png
 images/qrcode0.png
 images/qrcode1.png
+
+# 加好友名片码（含店家个人二维码，同上不入库，手动放回）
+images/shop-contact/friend-qr.png

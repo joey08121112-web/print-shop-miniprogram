@@ -1,0 +1,17 @@
+[Unit]
+Description=Milo print-shop temporary HTTPS experience entrance
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+[Service]
+Type=simple
+User=root
+UMask=0077
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/bin/bash /opt/milo/current/web-backend/deploy/tunnel.sh
+Restart=always
+RestartSec=10
+KillMode=control-group
+TimeoutStopSec=20
+[Install]
+WantedBy=multi-user.target

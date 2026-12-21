@@ -1,0 +1,135 @@
+@import "./palette.wxss";
+/* Claude iOS 悬浮胶囊导航栏：贴底对齐安全区、暖象牙毛玻璃底座、暖石全包选中胶囊；普通顾客 4 项，管理员 5 项 */
+
+.tab-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 32rpx 16rpx;
+  padding-bottom: max(16rpx, calc(env(safe-area-inset-bottom) - 34rpx));
+  pointer-events: none;
+  z-index: 999;
+}
+
+.tab-bar.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tab-bar.is-hidden .tab-dock {
+  pointer-events: none;
+}
+
+.tab-dock {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  width: 580rpx;
+  max-width: 100%;
+  height: 112rpx;
+  margin: 0 auto;
+  padding: 8rpx;
+  box-sizing: border-box;
+  border-radius: 999rpx;
+  background: rgba(255, 253, 249, 0.92);
+  backdrop-filter: blur(36rpx);
+  -webkit-backdrop-filter: blur(36rpx);
+  border: 1rpx solid rgba(31, 30, 29, 0.08);
+  box-shadow:
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.92),
+    0 8rpx 28rpx rgba(31, 30, 29, 0.08),
+    0 2rpx 6rpx rgba(31, 30, 29, 0.04);
+}
+
+/* 4 项胶囊宽度对齐 Claude iOS 悬浮栏（约 656rpx）；管理员 5 项稍宽至 686rpx */
+.tab-dock.is-four {
+  width: 656rpx;
+}
+
+.tab-dock.is-five {
+  width: 686rpx;
+}
+
+.tab-item {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999rpx;
+  background: transparent;
+}
+
+.tab-item:active {
+  opacity: 0.72;
+}
+
+.tab-item.active {
+  background: rgba(31, 30, 29, 0.075);
+}
+
+.tab-icon {
+  width: 40rpx;
+  height: 40rpx;
+  opacity: 0.64;
+}
+
+.tab-dock.is-four .tab-icon {
+  width: 38rpx;
+  height: 38rpx;
+}
+
+.tab-dock.is-five .tab-icon {
+  width: 36rpx;
+  height: 36rpx;
+}
+
+.tab-dock.is-five .tab-text {
+  font-size: 19rpx;
+}
+
+.tab-item.active .tab-icon {
+  opacity: 1;
+}
+
+.tab-text {
+  font-size: 20rpx;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--milo-text);
+  opacity: 0.68;
+  letter-spacing: 0.4rpx;
+  margin-top: 4rpx;
+  white-space: nowrap;
+}
+
+.tab-item.active .tab-text {
+  opacity: 1;
+  font-weight: 600;
+}
+
+@media (prefers-color-scheme: dark) {
+  .tab-dock {
+    background: rgba(34, 33, 30, 0.9);
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow:
+      inset 0 1rpx 0 rgba(255, 255, 255, 0.12),
+      0 10rpx 32rpx rgba(0, 0, 0, 0.42);
+  }
+
+  .tab-item.active {
+    background: rgba(255, 255, 255, 0.11);
+  }
+
+  .tab-icon {
+    filter: brightness(0) invert(0.95);
+    opacity: 0.6;
+  }
+
+  .tab-item.active .tab-icon {
+    opacity: 1;
+  }
+}

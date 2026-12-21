@@ -1,124 +1,451 @@
-<!--pages/admin/admin.wxml-->
-<view class="container">
+<page-meta page-style="{{filesSheetOrder || actionDraft ? 'overflow:hidden' : ''}}" />
+<import src="../../utils/action-dialog.wxml" />
+<!--pages/admin/admin.wxml — 免支付过审支线：一键发送打印与取件工作台-->
+<view class="container milo admin-page">
+  <block wx:if="{{isAdmin}}"><template is="action-dialog" data="{{actionDraft, actionBusy, actionDraftClosing}}" /></block>
+
   <!-- 非管理员提示 -->
-  <view wx:if="{{!isAdmin && !loading}}" class="no-access">
-    <image src="/images/warning.png" class="no-access-icon" mode="aspectFit" />
-    <text class="no-access-text">仅管理员可见</text>
+  <view wx:if="{{!isAdmin && !loading}}" class="a-state-box">
+    <image src="/images/warning.png" class="a-state-icon" mode="aspectFit" />
+    <text class="a-state-title">仅管理员可见</text>
+    <text class="a-state-sub">请使用已绑定管理员权限的账号查看打印队列</text>
   </view>
 
   <!-- 加载状态 -->
-  <view wx:elif="{{loading}}" class="loading-state">
+  <view wx:elif="{{loading}}" class="a-state-box">
     <view class="loading-spinner"></view>
+    <text class="a-state-sub">正在同步打印任务…</text>
   </view>
 
-  <!-- 管理面板 -->
-  <view wx:else>
-    <view class="admin-header">
-      <view>
-        <view class="admin-title">任务控制中心</view>
-        <view class="admin-subtitle">云打印管控台 (实时)</view>
+  <!-- 打印工作台 -->
+  <view wx:else class="a-body">
+    <!-- 顶部状态行：打印电脑连线状态 + 同步时间 -->
+    <view class="a-top">
+      <button class="a-printer-pill {{printAlertLabel ? 'is-alert' : (printerStatus.online ? 'is-online' : '')}}" bindtap="tapPrinterStatus">
+        <view class="a-printer-dot {{printAlertLabel ? 'is-alert' : (printerStatus.online ? 'is-online' : '')}}" />
+        <text class="a-printer-text">{{printAlertLabel ? '⚠ 打印机异常：' + printAlertLabel : (printerStatus.online ? (printerStatus.printerName ? '打印在线 · ' + printerStatus.printerName : '打印电脑在线') : '打印电脑未连线')}}</text>
+      </button>
+      <text class="a-sync-time">{{syncBusy ? '同步中…' : (lastSyncedAt ? lastSyncedAt : '每 15 秒同步')}}</text>
+    </view>
+
+    <!-- 标题 -->
+    <view class="a-head">
+      <view class="a-head-row">
+        <view class="a-title">打印队列</view>
+        <view class="a-head-tags">
+          <button class="a-open-pill {{shopOpenStatus ? 'is-open' : 'is-closed'}}" bindtap="toggleAdminStationOpen">{{shopOpenStatus ? '营业中' : '休息中'}}</button>
+          <!-- 打印异常提醒（微信一次性订阅）：点一次弹授权；之后每次点打印自动再攒一条 -->
+          <button class="a-bell {{alertCredits > 0 ? 'is-on' : ''}}" bindtap="tapPrintAlertBell" aria-label="打印异常提醒">{{alertCredits > 0 ? '🔔 异常提醒 · 可用' + alertCredits + '次' : '🔔 开异常提醒'}}</button>
+        </view>
+      </view>
+      <view wx:if="{{adminRoleLabel}}" class="a-role-row">
+        <text class="a-role-tag {{isSuperAdmin ? '' : 'is-station'}}">{{adminRoleLabel}}</text>
+      </view>
+      <view wx:if="{{isSuperAdmin && adminStations.length >= 2}}" class="a-station-bar">
+        <button class="a-st-chip {{adminStationFilter === 'all' ? 'is-on' : ''}}" data-id="all" bindtap="selectAdminStationFilter">全部</button>
+        <button wx:for="{{adminStations}}" wx:key="id" class="a-st-chip {{adminStationFilter === item.id ? 'is-on' : ''}}" data-id="{{item.id}}" bindtap="selectAdminStationFilter">{{item.name}}</button>
+        <button class="a-st-chip {{adminStationFilter === 'legacy' ? 'is-on' : ''}}" data-id="legacy" bindtap="selectAdminStationFilter">历史单</button>
+      </view>
+      <view class="a-sub">点长条附防混封面出纸，点右侧「免封面」仅打正文省 1 张纸</view>
+    </view>
+
+    <!-- 方案 A：顶部今日营业额总览卡 + 折叠展开近几天日账 -->
+    <view class="a-rev-card">
+      <view class="a-rev-main">
+        <view class="a-rev-top">
+          <view class="a-rev-eyebrow">
+            <view class="a-rev-dot" />
+            <text class="a-rev-title">{{revenue.title}}</text>
+          </view>
+          <view class="a-rev-scopes">
+            <button
+              class="a-rev-scope-btn {{revenue.scopeKind === 'today' ? 'is-on' : ''}}"
+              data-scope="today"
+              bindtap="selectRevenueScope"
+            >今日</button>
+            <button
+              class="a-rev-scope-btn {{revenue.scopeKind === '7d' ? 'is-on' : ''}}"
+              data-scope="7d"
+              bindtap="selectRevenueScope"
+            >近7天</button>
+            <button
+              class="a-rev-scope-btn {{revenue.scopeKind === 'all' ? 'is-on' : ''}}"
+              data-scope="all"
+              bindtap="selectRevenueScope"
+            >全部</button>
+          </view>
+        </view>
+
+        <view class="a-rev-hero">
+          <view class="a-rev-amount">
+            <text class="a-rev-yen">¥</text>
+            <text class="a-rev-num">{{revenue.amountStr}}</text>
+          </view>
+          <view class="a-rev-delta">
+            <text class="a-rev-cnt">{{revenue.count}} 单</text>
+            <text wx:if="{{revenue.deltaText}}" class="a-rev-pill is-{{revenue.deltaTone}}">{{revenue.deltaText}}</text>
+          </view>
+        </view>
+
+        <view class="a-rev-minis">
+          <view class="a-rev-mini">
+            <text class="a-rev-mini-k">已入账</text>
+            <text class="a-rev-mini-v is-ok">¥{{revenue.paidStr}}</text>
+            <text class="a-rev-mini-s">{{revenue.paidSub}}</text>
+          </view>
+          <view class="a-rev-mini">
+            <text class="a-rev-mini-k">待核对</text>
+            <text class="a-rev-mini-v {{revenue.unpaidHasGap ? 'is-warn' : ''}}">¥{{revenue.unpaidStr}}</text>
+            <text class="a-rev-mini-s">{{revenue.unpaidSub}}</text>
+          </view>
+          <view class="a-rev-mini">
+            <text class="a-rev-mini-k">开店累计</text>
+            <text class="a-rev-mini-v">¥{{revenue.allTimeStr}}</text>
+            <text class="a-rev-mini-s">{{revenue.allTimeSub}}</text>
+          </view>
+        </view>
+      </view>
+
+      <button class="a-rev-toggle" bindtap="toggleRevenueLedger">
+        <text class="a-rev-toggle-l">近 7 天营业额 ¥{{revenue.sevenDayStr}}（含今天）</text>
+        <text class="a-rev-toggle-r">{{revenueLedgerOpen ? '收起日账 ⌃' : '展开这几天 ⌄'}}</text>
+      </button>
+
+      <view wx:if="{{revenueLedgerOpen}}" class="a-rev-ledger">
+        <view class="a-rev-lhead">
+          <view class="a-rev-ltabs">
+            <button
+              class="a-rev-ltab {{revenueLedgerTab === '7d' ? 'is-on' : ''}}"
+              data-tab="7d"
+              bindtap="selectRevenueLedgerTab"
+            >近 7 天</button>
+            <button
+              class="a-rev-ltab {{revenueLedgerTab === 'allDays' ? 'is-on' : ''}}"
+              data-tab="allDays"
+              bindtap="selectRevenueLedgerTab"
+            >全部日期</button>
+            <button
+              class="a-rev-ltab {{revenueLedgerTab === 'monthly' ? 'is-on' : ''}}"
+              data-tab="monthly"
+              bindtap="selectRevenueLedgerTab"
+            >按月汇总</button>
+          </view>
+          <view class="a-rev-legend">
+            <view class="a-rev-lg-item"><view class="a-rev-lg-dot is-ok" /><text>已结</text></view>
+            <view class="a-rev-lg-item"><view class="a-rev-lg-dot is-warn" /><text>待核</text></view>
+          </view>
+        </view>
+
+        <view wx:if="{{!revenue.rows.length}}" class="a-rev-empty">
+          <text>{{revenue.legacy ? '云端尚未升级全量统计，部署最新版 updateOrder 后即显示每天营业额' : '暂无历史营业记录'}}</text>
+        </view>
+
+        <view wx:else class="a-rev-days">
+          <view
+            wx:for="{{revenue.rows}}"
+            wx:for-item="row"
+            wx:key="key"
+            class="a-rev-day {{row.selected ? 'is-selected' : ''}}"
+            role="button"
+            data-key="{{row.key}}"
+            data-kind="{{row.kind}}"
+            data-label="{{row.label}}"
+            bindtap="selectRevenueRow"
+          >
+            <view class="a-rev-day-l">
+              <view class="a-rev-day-top">
+                <text class="a-rev-day-name">{{row.label}}</text>
+                <text wx:if="{{row.isToday}}" class="a-rev-today-tag">今日</text>
+                <text class="a-rev-day-cnt">{{row.count}} 单</text>
+              </view>
+              <view class="a-rev-bar">
+                <view wx:if="{{row.paidPct > 0}}" class="a-rev-bar-paid" style="width: {{row.paidPct}}%;" />
+                <view wx:if="{{row.unpaidPct > 0}}" class="a-rev-bar-unpaid" style="width: {{row.unpaidPct}}%;" />
+              </view>
+            </view>
+            <view class="a-rev-day-r">
+              <text class="a-rev-day-amt">¥{{row.amountStr}}</text>
+              <text class="a-rev-day-st {{row.isEmpty ? '' : (row.hasUnpaid ? 'is-warn' : 'is-ok')}}">{{row.stateText}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="a-rev-lfoot">
+          <text>点任意一天可筛选下方订单</text>
+          <text>云端全量统计</text>
+        </view>
       </view>
     </view>
 
-    <view class="orders-list">
-      <view class="admin-order-card apple-card card-enter" style="animation-delay: {{(idx < 6 ? idx : 6) * 70}}ms;" wx:for="{{orders}}" wx:key="_id" wx:for-index="idx">
-        <!-- 订单头部 -->
-        <view class="order-top">
-          <view class="order-top-left">
-            <view class="status-badge" style="color: {{item.label.color}}; background: {{item.label.bgColor}};">
-              {{item.label.label}}
-            </view>
-            <text class="order-id-text">#{{item.orderIdShort}}</text>
+    <!-- 已选中特定日期/区间时的清晰提示条 -->
+    <view wx:if="{{orderDateScope}}" class="a-day-banner">
+      <text class="a-day-banner-text">{{orderDateLabel}}</text>
+      <button class="a-day-banner-btn" bindtap="clearOrderDateScope">显示全部日期</button>
+    </view>
+
+    <button wx:if="{{pendingActionNotice && !actionDraft}}" class="a-recover-btn" bindtap="restoreAction">找回待确认的原操作</button>
+    <button wx:if="{{syncError}}" class="a-error-btn" bindtap="loadOrders">{{syncError}} · 点击重试</button>
+
+    <!-- 4 态一键胶囊分段栏 -->
+    <view class="a-seg">
+      <button
+        wx:for="{{quickTabs}}"
+        wx:key="key"
+        class="a-seg-btn {{filter === item.key ? 'selected' : ''}}"
+        data-index="{{item.index}}"
+        bindtap="selectQuickFilter"
+      >{{item.label}}</button>
+    </view>
+
+    <!-- 搜索 + 更多分区 -->
+    <view class="a-tools-row">
+      <view class="a-search-capsule">
+        <input class="a-search-input" value="{{orderIdSearch}}" bindinput="inputOrderSearch" bindconfirm="searchOrder" confirm-type="search" placeholder="查 6 位取件码或任务号" />
+        <button class="a-search-btn" bindtap="searchOrder">查找</button>
+      </view>
+      <picker range="{{filterLabels}}" value="{{filterIndex}}" bindchange="onFilterChange">
+        <view class="a-more-filter">
+          <text class="a-more-filter-text">{{filter === 'pending' || filter === 'processing' || filter === 'ready' || filter === 'all' ? '更多' : filterLabels[filterIndex]}}</text>
+          <text class="a-filter-arrow">⌄</text>
+        </view>
+      </picker>
+    </view>
+
+    <view wx:if="{{!orders.length && !syncBusy}}" class="a-empty">
+      <text class="a-empty-title">当前分区暂无打印任务</text>
+      <text class="a-empty-sub">切换上方分段或下拉刷新即可查看最新提交</text>
+    </view>
+
+    <!-- 任务列表（默认固定展示最多 5 单，点击下方按钮可展开查看全部） -->
+    <view class="a-list">
+      <view class="a-card" wx:for="{{orders}}" wx:key="_id" wx:for-index="idx" wx:if="{{adminListExpanded || idx < 5}}">
+        <!-- 卡片头部：状态 + 取件码 + 纸张汇总 -->
+        <view class="a-card-head">
+          <view class="a-card-head-left">
+            <text class="a-badge status-{{item.status}}">{{item.label.label}}</text>
+            <text class="a-order-id">#{{item.orderIdShort}}</text>
+            <text wx:if="{{item.stationTagLabel}}" class="a-st-badge {{item.stationId === 's2' ? 'is-s2' : (!item.stationId ? 'is-legacy' : '')}}">{{item.stationTagLabel}}</text>
           </view>
-          <view class="order-amount">
-            金额: {{item.pricePending ? '待核款' : '¥' + item.totalPriceStr}}
+          <text class="a-amount">{{item.totalPriceStr && item.totalPriceStr !== '金额未知' ? '¥' + item.totalPriceStr + ' · ' : ''}}{{item.printSummary || (item.files.length + ' 份文件')}}</text>
+        </view>
+
+        <!-- 提交人身份 + 取件/配送 -->
+        <view class="a-customer">
+          <image class="a-avatar" src="{{item.customer.avatarFileID || '/images/user.png'}}" mode="aspectFill" />
+          <view class="a-customer-copy">
+            <text class="a-customer-name">{{item.customerName}}</text>
+            <text class="a-customer-phone" wx:if="{{item.customer.phone}}" selectable="{{true}}">{{item.customer.phone}}</text>
+            <text class="a-customer-phone is-missing" wx:else>未留手机号</text>
+            <text class="a-customer-time">{{item.createdAtStr}}{{item.pickupMode ? ' · ' + (item.pickupMode === 'delivery' ? '宿舍配送' : '自取') + ' · ' + item.pickupTimeStr : ''}}</text>
           </view>
         </view>
 
-        <!-- 用户信息（下单人头像昵称，自取订单认人用；老订单回退显示 openid） -->
-        <view class="user-info">
-          <image class="user-avatar" src="{{item.customer.avatarFileID || '/images/user.png'}}" mode="aspectFill" />
-          <text class="user-email">{{item.customer.nickname || item._openid}}</text>
-          <text class="user-dot">·</text>
-          <text class="user-time">{{item.createdAtStr}}</text>
-        </view>
-
-        <!-- 取件信息 -->
-        <view class="pickup-info" wx:if="{{item.pickupMode}}">
-          <image src="{{item.pickupMode === 'delivery' ? '/images/truck.png' : '/images/package.png'}}" class="pickup-info-icon" mode="aspectFit" />
-          <text class="pickup-info-text">{{item.pickupMode === 'delivery' ? '配送' : '自取'}} · {{item.pickupTime || '未选时间'}}</text>
-        </view>
-
-        <!-- 配送地址 -->
-        <view class="pickup-info" wx:if="{{item.pickupMode === 'delivery' && item.address}}">
-          <image src="/images/truck.png" class="pickup-info-icon" mode="aspectFit" />
-          <text class="pickup-info-text">送至：{{item.address}} · {{item.phone}}</text>
-        </view>
-
-        <!-- 备注 -->
-        <view class="remark-display" wx:if="{{item.remark}}">
-          <text class="remark-display-label">备注：</text>
-          <text class="remark-display-text">{{item.remark}}</text>
-        </view>
-
-        <!-- 文件列表 -->
-        <view class="admin-files">
-          <view class="admin-file-row" wx:for="{{item.files}}" wx:for-item="file" wx:key="id">
-            <image src="/images/file.png" class="admin-file-icon" mode="aspectFit" />
-            <text class="admin-file-name">{{file.name}}</text>
-            <text class="admin-file-copies">份数：{{file.copies}}</text>
-            <text wx:if="{{file.printRange}}" class="admin-file-range">范围：{{file.printRange}}</text>
-            <view class="view-file-btn" data-fileid="{{file.fileID}}" data-name="{{file.name}}" bindtap="previewFile">
-              查看打印内容
-            </view>
-            <view class="recalc-inline" wx:if="{{item.status !== 'cancelled' && item.pricePending}}">
-              <text class="recalc-label">打印范围</text>
-              <input class="recalc-input" type="text" value="{{recalcInputs[item._id + '_' + file.id + '_range']}}" data-orderid="{{item._id}}" data-fileid="{{file.id}}" bindinput="onRecalcRange" placeholder="留空=全部" />
-              <text wx:if="{{!file.printRange}}" class="recalc-label">总页数</text>
-              <input wx:if="{{!file.printRange}}" class="recalc-input" type="number" value="{{recalcInputs[item._id + '_' + file.id + '_pages']}}" data-orderid="{{item._id}}" data-fileid="{{file.id}}" bindinput="onRecalcPages" placeholder="打全部时填" />
-            </view>
+        <!-- 配送地址 / 备注 -->
+        <view class="a-meta-list" wx:if="{{(item.pickupMode === 'delivery' && item.address) || item.remark}}">
+          <view class="a-meta-row is-delivery" wx:if="{{item.pickupMode === 'delivery' && item.address}}">
+            <image src="/images/truck.png" class="a-meta-icon" mode="aspectFit" />
+            <text class="a-meta-text" selectable="{{true}}">送至：{{item.address}} · {{item.phone}}</text>
+          </view>
+          <view class="a-meta-row is-remark" wx:if="{{item.remark}}">
+            <text class="a-remark-k">备注</text>
+            <text class="a-remark-v">{{item.remark}}</text>
           </view>
         </view>
 
-        <!-- 操作按钮 -->
-        <view class="action-buttons">
-          <button
-            wx:if="{{item.status !== 'cancelled' && item.paymentStatus === 'unpaid' && !item.pricePending}}"
-            class="action-btn confirm-pay-btn"
-            data-id="{{item._id}}"
-            bindtap="confirmPayment"
+        <!-- 文件与规格清单（卡片内仅展示第 1 份文件，多文件点进去弹出完整清单，避免 40 个文件撑爆卡片） -->
+        <view class="a-files" wx:if="{{item.files.length}}">
+          <view class="a-file-row" wx:for="{{item.files}}" wx:for-item="file" wx:for-index="fIdx" wx:key="id" wx:if="{{fIdx === 0}}">
+            <view class="a-file-top">
+              <view class="a-file-copy">
+                <view class="a-file-name-row">
+                  <text selectable="{{true}}" class="a-file-name">{{file.name}}</text>
+                  <text wx:if="{{file.printFileStatusLabel}}" class="a-file-pstat is-{{file.printFileStatus}}">{{file.printFileStatusLabel}}</text>
+                </view>
+                <view class="a-file-tags">
+                  <text class="a-tag {{file.isColor ? 'is-color' : 'is-bw'}}">{{file.colorTag}}</text>
+                  <text class="a-tag is-pages">{{file.pagesTag}}</text>
+                  <text class="a-tag">{{file.sideTag}}</text>
+                  <text class="a-tag">{{file.copiesTag}}</text>
+                  <text wx:if="{{file.sheetsTag}}" class="a-tag">{{file.sheetsTag}}</text>
+                </view>
+                <text wx:if="{{expandedOrders[item._id]}}" class="a-file-spec">{{file.specification}}</text>
+                <text wx:if="{{file.printRange}}" class="a-file-range">选印第 {{file.printRange}} 页</text>
+                <text wx:if="{{!file.color && file.colorPages}}" class="a-file-range">彩印第 {{file.colorPages}} 页（其余黑白）</text>
+                <text wx:if="{{file.doubleSided && file.singleSidedPages}}" class="a-file-range">单面第 {{file.singleSidedPages}} 页（其余双面）</text>
+              </view>
+              <view class="a-preview-pill" data-fileid="{{file.fileID}}" data-name="{{file.name}}" data-orderid="{{item._id}}" bindtap="previewFile">预览 ↗</view>
+            </view>
+          </view>
+          <view wx:if="{{item.files.length > 1}}" class="a-files-more" data-id="{{item._id}}" bindtap="openAdminFilesSheet">
+            <text class="a-files-more-sub">共 {{item.files.length}} 份文件</text>
+            <text class="a-files-more-dot">·</text>
+            <text class="a-files-more-cta">点击查看更多 ›</text>
+          </view>
+        </view>
+
+        <!-- 自动打印队列状态条 -->
+        <view wx:if="{{item.printJobLabel}}" class="a-print-bar is-{{item.printJobTone}}">
+          <view class="a-print-bar-head">
+            <view wx:if="{{item.printJobBusy}}" class="a-mini-spinner" />
+            <text class="a-print-bar-text">{{item.printJobLabel}}</text>
+            <text wx:if="{{(item.printJobBusy || item.printJobTone === 'success') && item.printProgressText}}" class="a-print-bar-pct">{{item.printProgressPct}}%</text>
+          </view>
+          <view wx:if="{{item.printJobBusy || item.printJobTone === 'success'}}" class="a-print-prog-track">
+            <view class="a-print-prog-fill" style="width: {{item.printProgressPct}}%;" />
+          </view>
+        </view>
+
+        <!-- 更多细节折叠 -->
+        <button class="a-toggle" data-id="{{item._id}}" bindtap="toggleOrder">
+          <text class="a-toggle-k">{{expandedOrders[item._id] ? '收起明细与更多操作' : '更多操作与打印说明'}}</text>
+          <text class="a-toggle-arrow">{{expandedOrders[item._id] ? '⌃' : '⌄'}}</text>
+        </button>
+
+        <view class="a-money-box" wx:if="{{expandedOrders[item._id]}}">
+          <text class="a-money-line" wx:if="{{item.cancellation}}">取消申请：{{item.cancellationStatusStr}} · {{item.cancellation.reason}} · {{item.cancellation.note || '请关注处理进度'}}</text>
+          <text class="a-print-note">点长条默认附 1 张防混纸封面页，点右端「免封面」可跳过封面省纸；单数页双面多份自动拆单防串页；出纸完成自动推进到「待取件」并微信通知。</text>
+        </view>
+
+        <!-- 底部操作区：左右独立点击区（左半附封面，右半免封面，外层无点击事件） -->
+        <view class="a-actions">
+          <view
+            wx:if="{{item.canQueuePrint && item.status === 'pending'}}"
+            class="a-print-pill {{printingId === item._id ? 'is-disabled' : ''}}"
           >
-            确认收钱
-          </button>
+            <view
+              class="a-print-pill-main"
+              role="button"
+              data-id="{{item._id}}"
+              data-cover="1"
+              bindtap="sendToPrinter"
+            >
+              <view class="a-print-ico" aria-hidden="true">
+                <view class="a-print-ico-top" />
+                <view class="a-print-ico-body" />
+              </view>
+              <text class="a-print-pill-title">{{printingId === item._id ? '正在发送…' : item.printBtnLabel}}</text>
+              <text wx:if="{{printingId !== item._id}}" class="a-print-pill-sub">附封面</text>
+            </view>
+            <view
+              class="a-print-pill-skip {{item.isSingleSheet ? 'is-suggest' : ''}}"
+              role="button"
+              data-id="{{item._id}}"
+              data-cover="0"
+              bindtap="sendToPrinter"
+            >
+              <view class="a-sheet-ico" aria-hidden="true" />
+              <text class="a-print-pill-skip-txt">免封面</text>
+            </view>
+          </view>
+          <view wx:if="{{item.canQueuePrint && item.status === 'pending' && item.isSingleSheet}}" class="a-print-tip">
+            <text class="a-print-tip-l">点左侧附封面出纸</text>
+            <text class="a-print-tip-r">仅 1 张 · 推荐点右侧「免封面」省 1 张纸</text>
+          </view>
+
           <button
-            wx:if="{{item.next && !(item.status === 'pending' && item.paymentStatus !== 'confirmed')}}"
-            class="action-btn advance-btn"
+            wx:if="{{item.canAdvance && (item.status !== 'pending' || expandedOrders[item._id])}}"
+            class="a-btn {{item.status === 'pending' ? 'a-btn-secondary' : (item.status === 'ready' ? 'a-btn-primary a-btn-pickup-done' : 'a-btn-primary')}}"
             data-id="{{item._id}}"
-            data-status="{{item.status}}"
             bindtap="advanceStatus"
-          >
-            推进: {{item.nextLabel}}
-          </button>
-          <view class="action-btn cancel-btn" wx:if="{{item.status !== 'cancelled' && item.status !== 'delivered'}}" data-id="{{item._id}}" bindtap="cancelOrder">
-            取消
-          </view>
+          >{{item.nextLabel}}</button>
+
+          <!-- 打印失败 / 打印电脑中途断了：只补打勾选的文件（弹窗里默认勾没打完的），不再整单重发 -->
           <button
-            wx:if="{{item.status !== 'cancelled' && item.pricePending}}"
-            class="action-btn recalc-btn"
+            wx:if="{{item.canReprint && item.status === 'processing'}}"
+            class="a-btn-reprint {{printingId === item._id ? 'is-disabled' : ''}}"
             data-id="{{item._id}}"
-            bindtap="recalcPrice"
-          >
-            核款计价
-          </button>
+            data-action="reprint"
+            bindtap="openAction"
+          >↻ 重新打印</button>
+
+          <!-- 待取件的订单：打出来的纸花了 / 丢了，补打一份（状态不变，不重复通知顾客） -->
+          <button
+            wx:if="{{item.canReprint && item.status === 'ready'}}"
+            class="a-btn-reprint-mini"
+            data-id="{{item._id}}"
+            data-action="reprint"
+            bindtap="openAction"
+          >↻ 重新打印</button>
+
+          <!-- 超级管理员专属：转派订单到另一台打印点 -->
+          <button
+            wx:if="{{item.canReassignStation}}"
+            class="a-btn-reprint-mini"
+            data-id="{{item._id}}"
+            bindtap="tapReassignStation"
+          >⇄ 转派打印点</button>
+
+          <!-- 排队待打的订单：插队打印（置顶到下一单）/ 取消插队 -->
+          <button
+            wx:if="{{item.canPrioritizePrint}}"
+            class="a-btn-reprint-mini {{item.printJobPriority > 0 ? 'is-pinned' : ''}} {{printingId === item._id ? 'is-disabled' : ''}}"
+            data-id="{{item._id}}"
+            data-prioritize="{{item.printJobPriority > 0 ? '0' : '1'}}"
+            data-revision="{{item.revision || 0}}"
+            bindtap="togglePrintPriority"
+          >{{item.printJobPriority > 0 ? '取消插队' : '↑ 插队打印'}}</button>
+
+          <button
+            wx:for="{{item.adminActions}}"
+            wx:for-item="operation"
+            wx:key="action"
+            wx:if="{{expandedOrders[item._id] && (operation.action === 'cancelOrder' || operation.action === 'approveCancellation' || operation.action === 'rejectCancellation')}}"
+            class="a-btn a-btn-secondary"
+            data-id="{{item._id}}"
+            data-action="{{operation.action}}"
+            bindtap="openAction"
+          >{{operation.label}}</button>
         </view>
       </view>
     </view>
 
-    <!-- 加载更多 -->
-    <view wx:if="{{hasMore && orders.length > 0}}" class="load-more" bindtap="loadMore">
-      <text wx:if="{{loadingMore}}">加载中...</text>
-      <text wx:else>加载更多订单</text>
-    </view>
-    <view wx:if="{{!hasMore && orders.length > 0}}" class="no-more">已显示全部订单</view>
+    <!-- 固定 5 单展开 / 加载更多 -->
+    <button wx:if="{{!adminListExpanded && orders.length > 5}}" class="a-more-btn" bindtap="toggleAdminListExpanded">
+      查看更多（当前已载入 {{orders.length}} 单）›
+    </button>
+    <button wx:elif="{{adminListExpanded && orders.length > 5 && !hasMore}}" class="a-more-btn" bindtap="toggleAdminListExpanded">
+      收起至最多 5 单 ⌃
+    </button>
+    <button wx:if="{{hasMore && (adminListExpanded || orders.length <= 5) && orders.length > 0}}" class="a-more-btn" bindtap="loadMore" disabled="{{loadingMore}}">
+      {{loadingMore ? '加载中…' : '加载更多任务'}}
+    </button>
+    <view wx:if="{{!hasMore && (adminListExpanded || orders.length <= 5) && orders.length > 0}}" class="a-end">已显示全部打印任务</view>
   </view>
+
+  <!-- 多文件订单：从底部弹出的全部文件清单弹窗 -->
+  <view wx:if="{{filesSheetOrder}}" class="a-fsheet-mask" bindtap="closeAdminFilesSheet">
+    <view class="a-fsheet" catchtap="noop">
+      <view class="a-fsheet-handle" />
+      <view class="a-fsheet-head">
+        <view class="a-fsheet-title">#{{filesSheetOrder.orderIdShort}} · 共 {{filesSheetOrder.files.length}} 份文件</view>
+        <button class="a-fsheet-close" bindtap="closeAdminFilesSheet">关闭</button>
+      </view>
+      <view class="a-fsheet-body">
+        <view class="a-file-row" wx:for="{{filesSheetOrder.files}}" wx:for-item="file" wx:for-index="sIdx" wx:key="id">
+          <view class="a-file-top">
+            <view class="a-file-copy">
+              <view class="a-file-name-row">
+                <text selectable="{{true}}" class="a-file-name">{{sIdx + 1}}. {{file.name}}</text>
+                <text wx:if="{{file.printFileStatusLabel}}" class="a-file-pstat is-{{file.printFileStatus}}">{{file.printFileStatusLabel}}</text>
+              </view>
+              <view class="a-file-tags">
+                <text class="a-tag {{file.isColor ? 'is-color' : 'is-bw'}}">{{file.colorTag}}</text>
+                <text class="a-tag is-pages">{{file.pagesTag}}</text>
+                <text class="a-tag">{{file.sideTag}}</text>
+                <text class="a-tag">{{file.copiesTag}}</text>
+                <text wx:if="{{file.sheetsTag}}" class="a-tag">{{file.sheetsTag}}</text>
+              </view>
+              <text wx:if="{{file.printRange}}" class="a-file-range">选印第 {{file.printRange}} 页</text>
+              <text wx:if="{{!file.color && file.colorPages}}" class="a-file-range">彩印第 {{file.colorPages}} 页（其余黑白）</text>
+              <text wx:if="{{file.doubleSided && file.singleSidedPages}}" class="a-file-range">单面第 {{file.singleSidedPages}} 页（其余双面）</text>
+            </view>
+            <view class="a-preview-pill" data-fileid="{{file.fileID}}" data-name="{{file.name}}" data-orderid="{{filesSheetOrder._id}}" bindtap="previewFile">预览 ↗</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 管理员专属 4 项悬浮 Dock -->
+  <milo-admin-dock wx:if="{{isAdmin}}" hidden="{{!!actionDraft || !!filesSheetOrder}}" />
 </view>

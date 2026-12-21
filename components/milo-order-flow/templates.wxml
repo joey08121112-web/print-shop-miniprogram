@@ -1,0 +1,93 @@
+<import src="../../utils/action-dialog.wxml" />
+<template name="mgr-mini-list">
+ <view class="staff-list">
+  <view wx:for="{{contacts}}" wx:for-item="mgr" wx:key="stationId" class="staff-row">
+   <view class="staff-avatar">
+    <image wx:if="{{mgr.managerAvatar && !mgr.avatarFailed}}" class="mgr-avatar-img" src="{{mgr.managerAvatar}}" mode="aspectFill" binderror="onManagerAvatarError" data-src="{{mgr.managerAvatar}}" />
+    <text wx:else>{{mgr.initial}}</text>
+   </view>
+   <view class="staff-info">
+    <view class="staff-name-line">
+     <text class="staff-name">{{mgr.managerName}}</text>
+     <text wx:if="{{mgr.isPrinter}}" class="staff-fact">本单出纸</text>
+    </view>
+    <view wx:if="{{mgr.meta}}" class="staff-meta">{{mgr.meta}}</view>
+    <view class="staff-contact-line">
+     <text class="staff-c-k">联系号</text>
+     <text wx:if="{{mgr.managerWechat}}" class="staff-c-v" selectable="{{true}}">{{mgr.managerWechat}}</text>
+     <text wx:else class="staff-c-v is-empty">还没填</text>
+    </view>
+   </view>
+   <button wx:if="{{mgr.managerWechat}}" class="staff-copy-btn" data-wechat="{{mgr.managerWechat}}" bindtap="copyManagerWechat">复制</button>
+  </view>
+ </view>
+</template>
+<template name="staff-contact-sheet">
+ <view wx:if="{{visible}}" class="staff-sheet-mask" bindtap="closeStaffSheet" catchtouchmove="preventBubble">
+  <view class="staff-sheet" role="dialog" aria-modal="true" aria-label="联系打印员" catchtap="preventBubble">
+   <view class="staff-sheet-handle" />
+   <view class="staff-sheet-head">
+    <view class="staff-sheet-copy">
+     <view class="staff-sheet-title">{{title || '取件请联系'}}</view>
+     <view class="staff-sheet-sub">{{subtitle}}</view>
+    </view>
+    <button class="staff-sheet-close" aria-label="关闭" bindtap="closeStaffSheet">×</button>
+   </view>
+   <view wx:if="{{pickupCode}}" class="staff-sheet-code">
+    <view class="staff-sheet-code-left">
+     <text class="staff-sheet-code-k">本单取件码</text>
+     <text selectable="{{true}}" class="staff-sheet-code-v">{{pickupCode}}</text>
+    </view>
+    <button class="staff-sheet-code-btn" data-code="{{pickupCode}}" bindtap="copyPickupCode">复制取件码</button>
+   </view>
+   <template is="mgr-mini-list" data="{{contacts}}" />
+  </view>
+ </view>
+</template>
+<template name="sync-status">
+ <button wx:if="{{syncError}}" class="of-sync-btn" bindtap="loadOrders">{{syncError}} · 点此重试{{lastSyncedAt ? '（上次更新 ' + lastSyncedAt + '）' : ''}}</button>
+ <view class="notice" wx:if="{{quoteNotice}}">{{quoteNotice}}</view>
+ <view wx:if="{{loading && !lastSyncedAt}}" class="of-loading">正在加载打印记录…</view>
+ <button wx:if="{{pendingActionNotice && !actionDraft}}" class="of-sync-btn" bindtap="restoreAction">上次的操作还没确认，点此查看</button>
+ <template is="action-dialog" data="{{actionDraft,actionBusy,actionDraftClosing}}" />
+</template>
+<template name="order-facts">
+ <view class="of-label"><text>打印文件</text><text class="of-label-sub">共 {{order.files.length}} 份</text></view>
+ <view class="of-group">
+  <view wx:for="{{order.files}}" wx:key="id" class="of-file">
+   <view class="of-file-main">
+    <view class="of-file-name-row">
+     <text selectable="{{true}}" class="file-small-name">{{item.name}}</text>
+     <text wx:if="{{item.printStatusLabel}}" class="of-file-pstat is-{{item.printStatus}}">{{item.printStatusLabel}}</text>
+    </view>
+    <view class="of-file-spec">{{item.color ? '彩色' : item.colorPages ? '彩色第 ' + item.colorPages + ' 页，其余黑白' : '黑白'}} · {{item.sideLabel || (item.doubleSided ? '双面' : '单面')}} · {{item.copies || 1}} 份 · {{item.printPagesStr}} 页{{item.summary && item.summary.totalSheets !== null ? ' / ' + item.summary.totalSheets + ' 张纸' : ''}}{{item.printRange ? ' · ' + item.printRange : ''}}</view>
+    <view wx:if="{{item.evidenceLabel}}" class="of-file-meta">{{item.evidenceLabel}}</view>
+   </view>
+   <text class="of-file-price">{{item.priceStr ? '¥' + item.priceStr : (item.summary && item.summary.totalSheets !== null ? item.summary.totalSheets + ' 张纸' : item.printPagesStr + ' 页')}}</text>
+  </view>
+  <view class="of-summary">
+   <view class="kv-row"><text class="kv-k">用纸合计</text><text class="kv-v">{{order.totalPagesStr}}</text></view>
+   <view wx:if="{{order.hasDeliveryFee}}" class="kv-row"><text class="kv-k">宿舍配送参考费</text><text class="kv-v">¥{{order.deliveryFeeStr}}</text></view>
+   <view wx:if="{{order.adjustmentStr}}" class="kv-row"><text class="kv-k">费用调整</text><text class="kv-v">{{order.adjustmentStr}}</text></view>
+   <view wx:if="{{order.totalPriceStr}}" class="kv-row"><text class="kv-k">参考费用</text><text class="kv-v is-price">{{order.totalPriceStr}}</text></view>
+   <view class="of-note">文件上传 24 小时后自动删除，保护个人文档隐私。</view>
+  </view>
+ </view>
+
+ <view class="of-label"><text>取件与备注</text></view>
+ <view class="of-group of-kv-card">
+  <view class="kv-row" wx:if="{{order.managerLine}}"><text class="kv-k">负责人</text><text class="kv-v mgr-inline-names">{{order.managerLine}}</text></view>
+  <view class="kv-row"><text class="kv-k">取件方式</text><text class="kv-v">{{order.pickupMode === 'delivery' ? '宿舍配送' : '自取'}}</text></view>
+  <view class="kv-row"><text class="kv-k">期望时间</text><text class="kv-v">{{order.pickupTimeStr}}</text></view>
+  <view class="kv-row" wx:if="{{order.pickupMode === 'delivery'}}"><text class="kv-k">配送信息</text><text class="kv-v">{{order.address}} · {{order.phone}}</text></view>
+  <view class="kv-row"><text class="kv-k">备注</text><text class="kv-v">{{order.remark || '无'}}</text></view>
+  <view wx:if="{{order.cancellation}}" class="of-money">
+   <text>取消进度：{{order.cancellationStatusStr}}{{order.cancellationReasonStr ? ' · ' + order.cancellationReasonStr : ''}}{{order.cancellationNoteStr ? ' · ' + order.cancellationNoteStr : ''}}</text>
+  </view>
+ </view>
+
+ <view wx:if="{{(order.canRequestCancellation || order.canWithdrawCancellation) && !syncError}}" class="of-actions">
+  <button wx:if="{{order.canRequestCancellation}}" class="of-action-btn" data-id="{{order._id}}" data-action="requestCancellation" bindtap="openAction">{{order.cancelLabel}}</button>
+  <button wx:if="{{order.canWithdrawCancellation}}" class="of-action-btn" data-id="{{order._id}}" data-action="withdrawCancellation" bindtap="openAction">撤回取消申请</button>
+ </view>
+</template>

@@ -1,6 +1,7 @@
 // 云函数入口文件 - setAdmin
-// 用于设置用户为管理员（仅在初始化时使用一次）
+// 用于设置用户为超级管理员或点位管理员（需凭部署暗号）
 const cloud = require('wx-server-sdk');
+const Stations = require('./stations');
 
 cloud.init({
   env: cloud.DYNAMIC_CURRENT_ENV
@@ -12,7 +13,7 @@ const db = cloud.database();
 exports.main = async (event, context) => {
   const wxContext = cloud.getWXContext();
   const openid = wxContext.OPENID;
-  const { targetOpenid, secretKey } = event;
+  const { targetOpenid, secretKey, role, stationId } = event || {};
 
   // 安全验证：只有知道密钥的人才能设置管理员
   // 请在云函数环境变量中设置 ADMIN_SECRET_KEY
@@ -32,6 +33,22 @@ exports.main = async (event, context) => {
     };
   }
 
+  let nextRole = 'super_admin';
+  let nextStationId = '';
+  if (role === 'user') {
+    nextRole = 'user';
+  } else if (role === 'station_admin') {
+    const st = Stations.normalizeStationId(stationId);
+    if (!st) return { code: -1, message: '点位管理员须指定有效打印点（s1 / s2）' };
+    nextRole = 'station_admin';
+    nextStationId = st;
+  } else if (role === 'admin' || role === 'super_admin' || !role) {
+    nextRole = 'super_admin';
+    nextStationId = '';
+  } else {
+    return { code: -1, message: '无效的角色参数' };
+  }
+
   try {
     // 查找目标用户
     const userResult = await db.collection('users').where({
@@ -45,17 +62,19 @@ exports.main = async (event, context) => {
       };
     }
 
-    // 更新用户角色为管理员
     await db.collection('users').doc(userResult.data[0]._id).update({
       data: {
-        role: 'admin'
+        role: nextRole,
+        stationId: nextStationId
       }
     });
 
     return {
       code: 0,
-      message: '管理员设置成功',
-      openid: targetOpenid || openid
+      message: nextRole === 'user' ? '已取消管理员权限' : (nextRole === 'station_admin' ? `已设为打印点（${nextStationId}）管理员` : '超级管理员设置成功'),
+      openid: targetOpenid || openid,
+      role: nextRole,
+      stationId: nextStationId || null
     };
   } catch (err) {
     return {

@@ -1,0 +1,65 @@
+<import src="../../utils/action-dialog.wxml" />
+<import src="../../components/milo-order-flow/templates.wxml" />
+<view class="milo payment-page">
+ <view wx:if="{{previewMode}}" class="notice">体验模式：请使用测试文件，不要转账或实际打印。</view>
+ <view wx:if="{{backendError}}" class="error">{{backendError}}<button class="link" bindtap="retryBackendLogin">重试登录</button></view>
+
+ <view class="pay-top">
+  <text class="pay-top-caption">{{order ? '订单 #' + order.orderIdShort : '扫码付款'}}</text>
+  <button class="pay-ghost" bindtap="openShopContact">联系店家</button>
+ </view>
+ <shop-contact info="{{shopInfo}}" visible="{{showShopContact}}" bind:close="closeShopContact" />
+ <template is="sync-status" data="{{lastSyncedAt,syncError,quoteNotice,loading,pendingActionNotice,actionDraft,actionBusy,actionDraftClosing}}" />
+
+ <block wx:if="{{order}}">
+  <view class="pay-head">
+   <view class="pay-title">{{order.canPay ? '订单好了，去付款吧。' : order.config.label}}</view>
+   <view wx:if="{{order.canPay}}" class="pay-sub">转账后不用回来确认，店家核对到账就开始打印。</view>
+  </view>
+
+  <view class="pay-card">
+   <view class="pay-amount-label">{{order.paymentStatus === 'confirmed' ? '已收款' : '应付金额'}}</view>
+   <view class="pay-amount-val">{{order.totalPriceStr === '未知' ? '金额待核实' : '¥' + order.totalPriceStr}}</view>
+
+   <block wx:if="{{order.canPay && paymentFresh && !syncError && order.totalPriceCents > 0}}">
+    <view wx:if="{{shopInfo.friendQr && !friendQrFailed}}" class="pay-seg">
+     <button class="pay-seg-btn {{!useTransferQr ? 'selected' : ''}}" data-qr="0" bindtap="setTransferQrMode">加店家微信转账</button>
+     <button class="pay-seg-btn {{useTransferQr ? 'selected' : ''}}" data-qr="1" bindtap="setTransferQrMode">保存收款码扫码</button>
+    </view>
+
+    <!-- 加好友码为主：小程序长按可识别微信个人码并「打开名片」，收款码不在可识别范围内 -->
+    <block wx:if="{{shopInfo.friendQr && !friendQrFailed && !useTransferQr}}">
+     <image class="pay-qr" src="{{shopInfo.friendQr}}" mode="aspectFit" binderror="onFriendQrError" show-menu-by-longpress="{{true}}" />
+     <view class="pay-qr-hint">长按二维码「打开名片」加好友，在聊天里转 ¥{{order.totalPriceStr}} 即可。</view>
+    </block>
+    <block wx:else>
+     <view wx:if="{{payQrFailed}}" class="pay-notice"><view>收款资料未配置或图片加载失败，请联系店家核对，暂勿转账。</view><button class="pay-retry-btn" bindtap="retryPayQr">重新核对并加载</button></view>
+     <image wx:else class="pay-qr" src="{{order.payQrUrl}}" mode="aspectFit" binderror="onPayQrError" bindtap="previewPayQr" show-menu-by-longpress="{{true}}" />
+     <view class="pay-qr-hint">收款码需截图后用微信「扫一扫」相册选取，输入 ¥{{order.totalPriceStr}}。</view>
+    </block>
+
+    <view class="pay-ref-row">
+     <text class="pay-ref-k">转账备注（取件码）</text>
+     <view class="pay-ref-v">
+      <text selectable="{{true}}" class="pay-ref-code">{{order.orderIdShort}}</text>
+      <button class="pay-copy-btn" bindtap="copyTransferReference">复制</button>
+     </view>
+    </view>
+   </block>
+
+   <view wx:elif="{{order.paymentStatus === 'confirmed'}}" class="notice-box is-success pay-status-box">✓ 收款已确认，无需再次转账。</view>
+   <view wx:elif="{{order.status === 'cancelled'}}" class="notice-box pay-status-box">订单已取消。如之前已经转账，请联系店家核对资金记录，不要再次付款。</view>
+   <view wx:elif="{{order.totalPriceCents === 0}}" class="notice-box pay-status-box">本单免收款，等待店家确认，无需转账。</view>
+   <view wx:else class="notice-box is-warning pay-status-box">当前未展示收款资料，请核对最新订单状态；已转账或同步异常时请勿重复付款。</view>
+   <button wx:if="{{order.canPay && !paymentFresh}}" class="pay-verify-btn" bindtap="verifyPayment" disabled="{{syncBusy}}">按最新金额付款</button>
+  </view>
+
+  <view wx:if="{{order.canPay}}" class="pay-foot-note">店家确认到账前订单显示「待付款」，请勿重复转账。</view>
+  <template is="order-facts" data="{{order,syncError}}" />
+ </block>
+
+ <view class="pay-bar">
+  <button class="pay-bar-sec" bindtap="goOrders">查看订单</button>
+  <button class="pay-bar-pri" bindtap="goHome">返回首页</button>
+ </view>
+</view>

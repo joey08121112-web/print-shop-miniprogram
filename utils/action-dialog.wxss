@@ -1,0 +1,32 @@
+@import "../components/milo-ui/palette.wxss";
+.action-overlay { position: fixed; inset: 0; z-index: 1800; display: flex; align-items: center; justify-content: center; background: var(--milo-backdrop); }
+.action-panel { width: 640rpx; max-height: 84vh; background: var(--milo-surface); color: var(--milo-text); border: 1rpx solid var(--milo-card-border); border-radius: 36rpx; padding: 34rpx 30rpx calc(26rpx + env(safe-area-inset-bottom)); box-sizing: border-box; font-size: 26rpx; box-shadow: var(--milo-shadow-card); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.action-title { font-family: var(--milo-serif); font-size: 36rpx; font-weight: 500; margin-bottom: 6rpx; color: var(--milo-text); line-height: 1.3; }
+.action-meta { font-size: 22rpx; color: var(--milo-secondary); font-variant-numeric: tabular-nums; margin-bottom: 14rpx; word-break: break-all; }
+.action-summary-box { display: flex; flex-direction: column; gap: 6rpx; background: var(--milo-warning-bg); border: 1rpx solid var(--milo-warning-border); border-radius: 22rpx; padding: 16rpx 20rpx; margin: 14rpx 0; }
+.action-summary-main { font-size: 25rpx; font-weight: 500; color: var(--milo-warning); line-height: 1.5; font-variant-numeric: tabular-nums; }
+.action-summary-sub { font-size: 23rpx; color: var(--milo-text-soft); line-height: 1.45; font-variant-numeric: tabular-nums; }
+.action-warning { color: var(--milo-warning); background: var(--milo-warning-bg); border: 1rpx solid var(--milo-warning-border); border-radius: 22rpx; padding: 16rpx 20rpx; line-height: 1.6; margin: 14rpx 0; font-size: 23rpx; }
+.action-field { margin: 18rpx 0; }
+.action-field-head { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; margin-bottom: 10rpx; }
+.action-field-label { display: block; font-size: 24rpx; color: var(--milo-text); font-weight: 500; }
+.action-panel .action-now-btn { width: auto; flex: none; min-height: 50rpx; padding: 6rpx 18rpx; margin: 0; border-radius: 999rpx; font-size: 22rpx; font-weight: 500; background: var(--milo-stone-pill); color: var(--milo-text); line-height: 1.3; }
+.action-field input { border: 1rpx solid var(--milo-divider); border-radius: 20rpx; padding: 14rpx 20rpx; background: var(--milo-sunk); color: var(--milo-text); font-size: 26rpx; min-height: 76rpx; box-sizing: border-box; width: 100%; font-variant-numeric: tabular-nums; }
+/* 勾选行（重新打印：每个文件一行 + 封面页一行），点整行切换 */
+.action-check { display: flex; align-items: center; gap: 16rpx; margin: 12rpx 0; padding: 14rpx 16rpx; border-radius: 20rpx; background: var(--milo-sunk); border: 1rpx solid var(--milo-divider); }
+.action-check.is-on { background: var(--milo-success-bg); border-color: var(--milo-success-border); }
+.action-check-box { width: 40rpx; height: 40rpx; border-radius: 10rpx; border: 2rpx solid var(--milo-divider); background: var(--milo-surface); flex: none; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+.action-check.is-on .action-check-box { background: var(--milo-success); border-color: var(--milo-success); }
+.action-check-mark { color: #FFFFFF; font-size: 24rpx; font-weight: 700; line-height: 1; }
+.action-check-text { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2rpx; }
+.action-check-label { font-size: 25rpx; color: var(--milo-text); font-weight: 500; word-break: break-all; }
+.action-check-sub { font-size: 22rpx; color: var(--milo-secondary); }
+.action-error { color: var(--milo-danger); background: var(--milo-danger-bg); border-radius: 20rpx; padding: 14rpx 18rpx; line-height: 1.55; margin: 14rpx 0; font-size: 24rpx; }
+.action-panel button { width: 100%; min-width: 0; margin: 14rpx 0 0; min-height: 80rpx; padding: 16rpx 24rpx; border-radius: 999rpx; font-size: 26rpx; font-weight: 500; line-height: 1.35; background: var(--milo-stone-pill); color: var(--milo-text); box-sizing: border-box; }
+.action-panel button::after { border: 0; }
+.action-panel button:active { opacity: 0.82; }
+.action-panel .action-submit { background: var(--milo-ink-cta); color: var(--milo-ink-cta-text); font-weight: 500; }
+.action-panel .action-cancel { background: transparent; color: var(--milo-secondary); }
+.action-panel button[disabled] { opacity: 0.42; }
+.money-facts { background: var(--milo-stone-pill); padding: 20rpx 22rpx; border-radius: 22rpx; font-size: 24rpx; line-height: 1.65; word-break: break-all; margin: 18rpx 0; color: var(--milo-text-soft); }
+.money-facts text { display: block; }

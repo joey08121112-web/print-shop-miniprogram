@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light"><meta name="theme-color" content="#f5f4ed"><title>milo 店主后台</title><link rel="stylesheet" href="/admin.css"><script src="/admin.js" defer></script></head>
+<body>
+<p id="environment" class="env-strip"></p>
+<header class="topbar"><a class="brand" href="/">milo 打印<span>店主台</span></a><div class="top-actions" id="topActions" hidden><span id="shopState" class="shop-state" hidden></span><span id="printerState" class="shop-state" hidden></span><button id="autoPrint" type="button" class="ghost" hidden>自动打印</button><button id="settingsToggle" type="button" class="ghost">价目与营业</button><button id="refresh" type="button" class="ghost">刷新订单</button></div></header>
+<main>
+<p id="message" role="status" aria-live="polite"></p>
+<form id="login" class="login"><p class="eyebrow">OWNER</p><h1>欢迎回来</h1><p class="muted">登录后查看今天的订单。</p><label>账号<input name="username" autocomplete="username" value="owner" required></label><label>密码<input name="password" type="password" autocomplete="current-password" maxlength="200" required></label><button>登录后台</button></form>
+<section id="workspace" hidden>
+<div id="recovery" class="notice" hidden><p>上次操作的结果尚未确认。请查询订单；需要重试时，仍使用原操作，避免重复登记。</p><button id="retry" type="button">查询并重试原操作</button></div>
+<div class="overview"><div><p class="eyebrow">WORKBENCH</p><h1>今天的订单</h1></div><dl id="stats" class="stats"></dl></div>
+<nav id="tabs" class="tabs" aria-label="按状态筛选订单"></nav>
+<div class="filters"><label>下单日期（北京时间）<input id="date" type="date"></label><label>搜索订单号、称呼、手机<input id="search" type="search" placeholder="如 A1B2C3 或 小林"></label></div>
+<div id="orders" class="orders"></div><button id="more" type="button" class="ghost more" hidden>加载更多订单</button>
+</section></main>
+<dialog id="settingsDialog" aria-labelledby="settingsTitle"><form id="settings"><div class="dialog-head"><h2 id="settingsTitle">价目与营业</h2><button type="button" class="icon" id="settingsClose" aria-label="关闭">×</button></div><p class="muted">金额单位：元。保存后旧报价失效，已经下单的金额保持原记录。</p><div id="rates" class="grid"></div><label>接单状态<select name="open"><option value="true">接单中</option><option value="false">休息中</option></select></label><label>自取地点<input name="pickupLocation" maxlength="100"></label><label>联系与营业说明<textarea name="contactText" maxlength="300"></textarea></label><button class="wide">保存设置</button></form></dialog>
+<dialog id="detail"><div id="detailContent"></div><div id="actions" class="actions"></div><form method="dialog"><button class="ghost wide">关闭详情</button></form></dialog>
+<dialog id="action"><form id="actionForm"><h2 id="actionTitle"></h2><p id="actionHint"></p><div id="fields"></div><p id="actionError" role="alert"></p><div class="actions"><button id="actionSubmit">确认记录</button><button id="actionBack" type="button" class="ghost">返回</button></div></form></dialog>
+</body></html>

@@ -1,0 +1,15 @@
+<view wx:if="{{visible}}" class="contact-overlay {{showingClosing ? 'closing' : ''}}" bindtap="close" catchtouchmove="preventBubble">
+  <view class="contact-panel" catchtap="preventBubble" role="dialog" aria-label="取件与打印说明">
+    <view class="contact-title">取件与打印说明</view>
+    <view class="contact-card">
+      <view class="contact-label">自取地点</view>
+      <text selectable="{{true}}" class="wechat-id">{{info.pickupLocation || '印好后按通知前往自取点领取'}}</text>
+      <view class="contact-note">到点后凭 6 位取件码或取件称呼核对领取。</view>
+    </view>
+    <view class="contact-card">
+      <view class="contact-label">打印与文件保护</view>
+      <view class="contact-note">{{info.businessNote || '支持 PDF、Word、Excel、PPT 与图片自动转 A4 打印；所有上传文件将在 24 小时后自动清理。'}}</view>
+    </view>
+    <button class="contact-button contact-close" bindtap="close">关闭</button>
+  </view>
+</view>

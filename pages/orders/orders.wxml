@@ -1,129 +1,81 @@
-<!--pages/orders/orders.wxml-->
-<view class="container">
-  <!-- 加载状态 -->
-  <view wx:if="{{loading}}" class="loading-state">
-    <view class="loading-spinner"></view>
+<page-meta page-style="{{actionDraft || showStaffSheet ? 'overflow:hidden' : ''}}" />
+<import src="../../utils/action-dialog.wxml" />
+<import src="../../components/milo-order-flow/templates.wxml" />
+<view class="milo with-tabs orders-page">
+ <view wx:if="{{previewMode}}" class="notice">体验模式：请使用测试文件。</view>
+ <view wx:if="{{backendError}}" class="error">{{backendError}}<button class="link" bindtap="retryBackendLogin">重试登录</button></view>
+
+ <view class="o-top">
+  <text class="o-top-caption">{{activeCount > 0 ? '进行中 ' + activeCount + ' 项' : '打印记录'}}</text>
+  <button class="o-ghost" bindtap="openShopContact">取件说明</button>
+ </view>
+ <shop-contact info="{{shopInfo}}" visible="{{showShopContact}}" bind:close="closeShopContact" />
+
+ <view class="o-head">
+  <view class="o-title">打印记录</view>
+ </view>
+ <view wx:if="{{shopStaffContacts.length}}" class="o-staff-banner" bindtap="openStaffSheet" role="button">
+  <view class="staff-ava-stack">
+   <view wx:for="{{shopStaffContacts}}" wx:for-item="mgr" wx:key="stationId" class="staff-ava-stack-item">
+    <image wx:if="{{mgr.managerAvatar && !mgr.avatarFailed}}" class="mgr-avatar-img" src="{{mgr.managerAvatar}}" mode="aspectFill" binderror="onManagerAvatarError" data-src="{{mgr.managerAvatar}}" />
+    <text wx:else>{{mgr.initial}}</text>
+   </view>
+  </view>
+  <view class="o-staff-banner-main">
+   <view class="o-staff-banner-title">取件请联系 {{shopStaffNames}}</view>
+   <view class="o-staff-banner-sub">{{shopStaffContacts.length > 1 ? '取件或问进度，联系任意一位都可以' : '取件或问进度，可直接联系打印员'}}</view>
+  </view>
+  <text class="o-staff-banner-btn">联系</text>
+ </view>
+ <template is="sync-status" data="{{lastSyncedAt,syncError,quoteNotice,loading,pendingActionNotice,actionDraft,actionBusy,actionDraftClosing}}" />
+
+ <view class="o-seg">
+  <button class="o-seg-btn {{filter === 'active' ? 'selected' : ''}}" bindtap="selectFilter" data-filter="active">进行中 ({{activeCount}})</button>
+  <button class="o-seg-btn {{filter === 'all' ? 'selected' : ''}}" bindtap="selectFilter" data-filter="all">全部 ({{orders.length}})</button>
+ </view>
+
+ <view wx:if="{{!loading && !visibleOrders.length}}" class="o-empty">
+  <text class="o-empty-text">{{hasMore ? '这一页没有进行中的打印任务，可以继续加载。' : filter === 'active' ? '当前没有进行中的打印任务' : '还没有打印记录，去「打印」页上传第一份文件吧'}}</text>
+ </view>
+
+ <view wx:for="{{displayOrders}}" wx:key="_id" class="o-card" bindtap="openDetail" data-id="{{item._id}}">
+  <view class="o-card-head">
+   <view class="o-card-status">
+    <text class="o-state state-{{item.pillTone || 'warning'}}">{{item.config.label}}</text>
+    <text class="o-code">取件码 #{{item.orderIdShort}}</text>
+   </view>
+   <text class="o-price">{{item.totalPriceStr || item.totalPagesStr}}</text>
   </view>
 
-  <!-- 空状态 -->
-  <view wx:elif="{{orders.length === 0}}" class="empty-state">
-    <view class="empty-icon">
-      <image src="/images/bag.png" class="empty-bag-icon" mode="aspectFit" />
-    </view>
-    <text class="empty-text-secondary">还没有任何订单</text>
+  <view class="o-files">
+   <text selectable="{{true}}" class="file-small-name">{{item.firstFileName || (item.files[0] && item.files[0].name) || '打印文件'}}</text>
+   <view wx:if="{{item.fileCount > 1}}" class="o-more-hint">
+    <text>共 {{item.fileCount}} 份文件</text>
+    <text>·</text>
+    <text class="o-more-hint-cta">点击查看更多 ›</text>
+   </view>
   </view>
 
-  <!-- 订单列表 -->
-  <view wx:else>
-    <view class="orders-header">
-      <text class="orders-title">订单进度</text>
-      <view class="orders-badge">
-        <view class="blink-dot"></view>
-        <text>实时更新中</text>
-      </view>
-    </view>
-
-    <view class="orders-list">
-      <view class="order-card apple-card card-enter" style="animation-delay: {{(index < 6 ? index : 6) * 80}}ms;" wx:for="{{orders}}" wx:key="_id">
-        <!-- 订单头部 -->
-        <view class="order-header">
-          <view class="order-header-left">
-            <view class="order-status-icon" style="background: {{item.isCancelled ? '#f3f4f6' : item.config.color}};">
-              <image wx:if="{{item.status === 'pending'}}" src="/images/clock.png" class="status-icon-img" mode="aspectFit" />
-              <image wx:elif="{{item.status === 'processing'}}" src="/images/package.png" class="status-icon-img" mode="aspectFit" />
-              <image wx:elif="{{item.status === 'ready'}}" src="/images/truck.png" class="status-icon-img" mode="aspectFit" />
-              <image wx:elif="{{item.status === 'delivered'}}" src="/images/check.png" class="status-icon-img" mode="aspectFit" />
-              <image wx:else src="/images/close.png" class="status-icon-img" mode="aspectFit" />
-            </view>
-            <view class="order-status-info">
-              <view class="order-status-label">{{item.config.label}}</view>
-              <view class="order-time">{{item.createdAtStr}}</view>
-            </view>
-          </view>
-          <view class="order-id-section">
-            <view class="order-id-label">ORDER ID</view>
-            <view class="order-id-value">#{{item.orderIdShort}}</view>
-          </view>
-        </view>
-
-        <!-- 进度步骤（圆圈步骤条） -->
-        <view wx:if="{{!item.isCancelled}}" class="stepper">
-          <view class="stepper-item" wx:for="{{statusSteps}}" wx:for-item="step" wx:for-index="i" wx:key="status">
-            <view class="stepper-track">
-              <view class="stepper-seg {{i === 0 ? 'seg-hidden' : ''}} {{i <= item.currentStepIndex ? 'seg-done' : ''}}"></view>
-              <view class="stepper-circle {{i < item.currentStepIndex ? 'circle-done' : (i === item.currentStepIndex ? 'circle-current' : 'circle-todo')}}">
-                <view wx:if="{{i < item.currentStepIndex}}" class="stepper-tick"></view>
-                <text wx:else>{{i + 1}}</text>
-              </view>
-              <view class="stepper-seg {{i === statusSteps.length - 1 ? 'seg-hidden' : ''}} {{i < item.currentStepIndex ? 'seg-done' : ''}}"></view>
-            </view>
-            <view class="stepper-label {{i <= item.currentStepIndex ? 'stepper-label-active' : ''}}">{{step.label}}</view>
-            <view class="stepper-est">{{step.est}}</view>
-          </view>
-        </view>
-
-        <!-- 取件信息 -->
-        <view wx:if="{{item.pickupMode}}" class="order-pickup-info">
-          <image src="{{item.pickupMode === 'delivery' ? '/images/truck.png' : '/images/package.png'}}" class="order-pickup-icon" mode="aspectFit" />
-          <text class="order-pickup-text">{{item.pickupMode === 'delivery' ? '配送' : '自取'}} · {{item.pickupTime || '未选时间'}}</text>
-        </view>
-
-        <!-- 配送地址 -->
-        <view wx:if="{{item.pickupMode === 'delivery' && item.address}}" class="order-pickup-info">
-          <image src="/images/truck.png" class="order-pickup-icon" mode="aspectFit" />
-          <text class="order-pickup-text">送至：{{item.address}} · {{item.phone}}</text>
-        </view>
-
-        <!-- 备注 -->
-        <view wx:if="{{item.remark}}" class="order-remark">
-          <text class="order-remark-label">备注：</text>
-          <text class="order-remark-text">{{item.remark}}</text>
-        </view>
-
-        <!-- 文件列表 -->
-        <view class="files-section">
-          <view class="file-row" wx:for="{{item.files}}" wx:for-item="file" wx:key="id">
-            <view class="file-info">
-              <image src="/images/file.png" class="file-small-icon" mode="aspectFit" />
-              <text class="file-small-name">{{file.name}}</text>
-              <text class="file-meta">{{file.printPagesStr}}P · {{file.copies}}份 · {{file.color ? '彩色' : '黑白'}} · {{file.doubleSided ? '双面' : '单面'}}</text>
-              <text wx:if="{{file.printRange}}" class="file-range">打印范围：{{file.printRange}}</text>
-            </view>
-            <text class="file-price">{{file.pricePending ? '待定' : '¥' + file.priceStr}}</text>
-          </view>
-        </view>
-
-        <!-- 付款二维码 / 待核款提示 -->
-        <view wx:if="{{item.showPayQr}}" class="pay-qr-block">
-          <view class="pay-qr-title">请扫码转账 ¥{{item.totalPriceStr}}</view>
-          <view class="pay-qr-wrap">
-            <image src="{{item.payQrUrl}}" class="pay-qr-img" mode="aspectFit" show-menu-by-longpress="{{true}}" />
-            <view class="qr-shine"></view>
-          </view>
-          <view class="pay-qr-tip">微信扫码转账，完成后老板会确认收款</view>
-          <view class="pay-qr-note">转账请备注 <text class="pay-qr-note-id">#{{item.orderIdShort}}</text>，方便老板对账</view>
-        </view>
-        <view wx:elif="{{!item.isCancelled && item.pricePending}}" class="pay-pending-tip">
-          <view class="pay-pending-title">待老板核价</view>
-          <view class="pay-pending-desc">老板核对打印范围/页数后会通过微信通知你，收到通知后再来本页扫码付款</view>
-        </view>
-
-        <!-- 底部汇总 -->
-        <view class="order-footer">
-          <view class="payment-badge" style="color: {{item.paymentColor}}; background: {{item.paymentColor}}22;">
-            <text>{{item.paymentLabel}}</text>
-          </view>
-          <view class="order-total">
-            <view class="total-label">Total Amount</view>
-            <view class="total-price">{{item.pricePending ? '待核款' : '¥' + item.totalPriceStr}}</view>
-          </view>
-        </view>
-
-        <!-- 取消订单（仅 pending 且未确认收款时显示；已收款的需联系店家，服务端同样拦截） -->
-        <view wx:if="{{item.status === 'pending' && item.paymentStatus !== 'confirmed'}}" class="order-cancel-wrap">
-          <button class="order-cancel-btn" catchtap="cancelOrder" data-id="{{item._id}}">取消订单</button>
-        </view>
-      </view>
-    </view>
+  <view wx:if="{{!item.isCancelled && item.status !== 'delivered' && item.pickupMode !== 'delivery' && item.managerContact}}" class="o-foot">
+   <text class="o-foot-note">由 <text class="o-foot-printer">{{item.managerContact.managerName}}</text> 打印 · {{item.totalPagesStr}}</text>
+   <text class="o-arrow">›</text>
   </view>
+  <view wx:elif="{{item.status === 'ready' && item.pickupMode !== 'delivery'}}" class="o-foot">
+   <text class="o-foot-note">{{item.totalPagesStr}} · 报取件码领取</text>
+   <text class="o-arrow">›</text>
+  </view>
+  <view wx:elif="{{item.status === 'ready'}}" class="o-foot">
+   <text class="o-foot-note">已印好，将送至 {{item.address || '你填写的宿舍'}}</text>
+   <text class="o-arrow">›</text>
+  </view>
+  <view wx:else class="o-foot">
+   <text class="o-foot-note">{{item.config.desc}}</text>
+   <text class="o-arrow">›</text>
+  </view>
+ </view>
+
+ <button wx:if="{{hasCollapsedOrders}}" class="o-more-btn" bindtap="toggleRecordsExpanded">查看更多（共 {{visibleOrders.length}} 条记录）›</button>
+ <button wx:elif="{{recordsExpanded && visibleOrders.length > 5 && !hasMore}}" class="o-more-btn" bindtap="toggleRecordsExpanded">收起至最多 5 条 ⌃</button>
+ <button wx:if="{{hasMore && !hasCollapsedOrders}}" class="o-more-btn" bindtap="loadMore" disabled="{{syncBusy}}">加载更多记录</button>
+ <template is="staff-contact-sheet" data="{{visible: showStaffSheet, contacts: shopStaffContacts, subtitle: shopStaffContacts.length > 1 ? '两位打印员都在店内处理打印，联系任意一位都可以' : '报取件码即可联系打印员', pickupCode: ''}}" />
 </view>

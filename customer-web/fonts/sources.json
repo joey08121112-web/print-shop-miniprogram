@@ -1,0 +1,20 @@
+{
+  "provider": "Google Fonts; locally served subsets",
+  "glyphCount": 417,
+  "fonts": [
+    {
+      "file": "noto-serif-sc.woff2",
+      "family": "Noto Serif SC",
+      "weight": "400–500 (variable font)",
+      "bytes": 138468,
+      "format": "woff2"
+    },
+    {
+      "file": "lora.woff2",
+      "family": "Lora",
+      "weight": "400–500 (variable font)",
+      "bytes": 25796,
+      "format": "woff2"
+    }
+  ]
+}

@@ -1,16 +1,16 @@
-<view class="tab-bar glass-morphism">
-  <view
-    wx:for="{{list}}"
-    wx:key="pagePath"
-    class="tab-item {{selected === index ? 'active' : ''}}"
-    data-path="{{item.pagePath}}"
-    bindtap="switchTab"
-  >
-    <image
-      class="tab-icon"
-      src="/images/{{selected === index ? item.iconActive : item.icon}}.png"
-      mode="aspectFit"
-    />
-    <text class="tab-text">{{item.text}}</text>
+<view class="tab-bar {{hidden ? 'is-hidden' : ''}}" aria-hidden="{{hidden}}">
+  <view class="tab-dock {{list.length >= 5 ? 'is-five' : (list.length === 4 ? 'is-four' : '')}}">
+    <view
+      wx:for="{{list}}"
+      wx:key="pagePath"
+      class="tab-item {{selected === index ? 'active' : ''}}"
+      data-path="{{item.pagePath}}"
+      data-index="{{index}}"
+      data-admin-tab="{{item.isAdminTab ? '1' : ''}}"
+      bindtap="switchTab"
+    >
+      <image class="tab-icon" src="/images/ui/{{item.icon}}.png" mode="aspectFit" />
+      <text class="tab-text">{{item.text}}</text>
+    </view>
   </view>
 </view>

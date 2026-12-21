@@ -1,0 +1,280 @@
+<page-meta page-style="{{showDrawer || zoomPage ? 'overflow:hidden' : ''}}" />
+<view class="milo preview-page">
+  <!-- 页面卡片模板：「按原页看」与「按纸张看」共用。
+       底部只有一行：左边页码，右边两颗常驻小圆片「彩 / 黑」「单面 / 双面」（该页已勾选时显示，不用先开部分彩色 / 部分单面）。
+       放大入口缩到缩略图左上角（右上角是勾选标记）。
+       整条操作区 catchtap 拦截冒泡，按钮之间点偏也不会误把整页取消打印。 -->
+  <template name="pgPageCard">
+    <view class="pg-card {{card.selected ? 'is-selected' : 'is-off'}} {{card.isSingle ? 'is-single' : ''}}" data-num="{{card.num}}" bindtap="togglePage">
+      <view class="pg-paper {{card.landscape ? 'is-landscape' : ''}} {{!card.isColor ? 'is-bw' : ''}} {{!card.selected ? 'is-dim' : ''}}">
+        <image wx:if="{{card.thumbUrl}}" class="pg-img" src="{{card.thumbUrl}}" mode="aspectFit" data-num="{{card.num}}" binderror="onThumbError" />
+        <view wx:else class="pg-placeholder">
+          <text class="pg-placeholder-num">P{{card.num}}</text>
+          <view class="pg-placeholder-lines">
+            <view class="pg-line is-long" />
+            <view class="pg-line" />
+            <view class="pg-line is-short" />
+          </view>
+        </view>
+      </view>
+
+      <view class="pg-check {{card.selected ? 'is-on' : ''}}">{{card.selected ? '✓' : ''}}</view>
+      <button class="pg-zoom-btn" data-num="{{card.num}}" catchtap="openZoom">放大</button>
+
+      <view class="pg-card-foot" catchtap="preventBubble">
+        <view class="pg-card-row">
+          <text class="pg-num">P{{card.num}}{{!card.selected ? ' · 不打' : ''}}</text>
+          <view wx:if="{{card.selected}}" class="pg-card-acts">
+            <button class="pg-tag-btn {{card.isColor ? 'is-color' : ''}}" data-num="{{card.num}}" catchtap="togglePageColor">{{card.isColor ? '彩' : '黑'}}</button>
+            <button class="pg-tag-btn {{card.isSingle ? 'is-single' : ''}}" data-num="{{card.num}}" catchtap="togglePageSide">{{card.isSingle ? '单面' : '双面'}}</button>
+          </view>
+        </view>
+      </view>
+    </view>
+  </template>
+
+  <!-- 顶部文件信息与原生 PDF 全屏预览入口 -->
+  <view class="pg-top">
+    <view class="pg-file-copy">
+      <text class="pg-file-name" selectable="{{true}}">{{file ? file.name : '文件预览'}}</text>
+      <text class="pg-file-sub">{{totalPages > 0 ? '共 ' + totalPages + ' 页 · 点击页面勾选或取消' : '正在准备打印 PDF'}}</text>
+    </view>
+    <button class="pg-pdf-btn" bindtap="openPreview" disabled="{{!file || opening}}">{{opening ? '打开中…' : '全屏 PDF ↗'}}</button>
+  </view>
+
+  <!-- 多文件切换胶囊条：序号 + 真实文件名（单行省略）+ 选页摘要 -->
+  <scroll-view wx:if="{{files.length > 1}}" scroll-x class="pg-file-tabs" enable-flex="{{true}}">
+    <view class="pg-file-tabs-inner">
+      <button wx:for="{{files}}" wx:key="id" class="pg-file-tab {{index === activeIndex ? 'is-on' : ''}}" data-index="{{index}}" bindtap="switchFile">
+        <text class="pg-file-tab-name">{{index + 1}}. {{item.name || '未命名文件'}}</text>
+        <text class="pg-file-tab-meta">{{item._tabMeta || (item.pages ? item.pages + '页' : '待核')}}</text>
+      </button>
+    </view>
+  </scroll-view>
+
+  <!-- 选中页摘要 + 单按钮全选/全不选切换 -->
+  <view wx:if="{{file && totalPages > 0}}" class="pg-status-row">
+    <view class="pg-status-copy">
+      <text class="pg-status-main {{selectedCount === 0 ? 'is-danger' : ''}}">{{selectedCount > 0 ? '已选 ' + selectedCount + ' 页（' + rangeLabel + '）' : '请至少选择 1 页'}}</text>
+      <text wx:if="{{selectedCount > 0}}" class="pg-status-sub">· {{sheetsCount}} 张 A4 纸</text>
+    </view>
+    <view class="pg-quick-acts">
+      <button class="pg-mini-pill {{isAllSelected ? '' : 'is-on'}}" bindtap="toggleSelectAllPages">{{isAllSelected ? '全不选' : '全选'}}</button>
+    </view>
+  </view>
+
+  <view wx:if="{{file && !colorSuggestionDismissed && colorSuggestionMode}}" class="pg-detect-banner">
+    <text class="pg-detect-text">{{colorSuggestionMode === 'partial' ? '检测到第 ' + colorSuggestion + ' 页含彩图，已建议设为部分彩色（点下方卡片可增删）' : colorSuggestionMode === 'color' ? '检测到本页含彩图，已建议设为彩色打印' : '文件超过 50 页，已跳过自动识别彩页；如需部分彩印可在底部选「部分彩色」手动勾选'}}</text>
+    <view class="pg-detect-acts">
+      <button wx:if="{{colorSuggestionMode === 'partial' || colorSuggestionMode === 'color'}}" class="pg-detect-btn" bindtap="revertColorSuggestion">{{colorSuggestionMode === 'partial' ? '改回全黑白' : '改回黑白'}}</button>
+      <button class="pg-detect-btn is-primary" bindtap="dismissColorSuggestion">{{colorSuggestionMode === 'skipped' ? '知道了' : '确认采用'}}</button>
+    </view>
+  </view>
+
+  <!-- 视图切换：仅双面 / 部分单面且 ≥ 2 页时提供 -->
+  <view wx:if="{{file && sheetViewAvailable}}" class="pg-view-bar">
+    <view class="pg-view-seg">
+      <button class="pg-view-btn {{galleryView === 'sheet' ? 'is-on' : ''}}" data-view="sheet" bindtap="setGalleryView">按纸张看</button>
+      <button class="pg-view-btn {{galleryView === 'page' ? 'is-on' : ''}}" data-view="page" bindtap="setGalleryView">按原页看</button>
+    </view>
+    <text class="pg-view-meta">{{sheetsCount}} 张纸 / 份</text>
+  </view>
+
+  <view wx:if="{{colorMode === 'partial' && file}}" class="pg-partial-tip">
+    <text>部分彩色：点卡片右下角的「彩 / 黑」切换这一页的颜色，或在底部抽屉输入页码</text>
+  </view>
+  <view wx:if="{{sideMode === 'partial' && file}}" class="pg-partial-tip">
+    <text>部分单面：点卡片右下角的「单面 / 双面」切换这一页；单面页独占一张纸、背面留白，其余页两两双面</text>
+  </view>
+  <view wx:if="{{colorError && !showDrawer}}" class="error">{{colorError}}</view>
+  <view wx:if="{{sideError && !showDrawer}}" class="error">{{sideError}}</view>
+  <view wx:if="{{previewError}}" class="error">{{previewError}}</view>
+  <view wx:if="{{thumbsLoading && !pageCards[0].thumbUrl}}" class="pg-loading-strip">
+    <view class="wait-spinner" />
+    <text>正在加载页面缩略图…</text>
+  </view>
+  <view wx:elif="{{thumbsHint}}" class="pg-hint-strip">
+    <text class="pg-hint-text">{{thumbsHint}}</text>
+    <button class="pg-retry-btn" bindtap="retryThumbnails">重试</button>
+  </view>
+
+  <!-- 画廊：按纸张看 = 按真实排纸分组（第 X 张纸 + 单双面 + 单张金额，落单处显示背面留白占位） -->
+  <block wx:if="{{galleryView === 'sheet' && sheetGroups.length}}">
+    <view wx:for="{{sheetGroups}}" wx:key="idx" class="pg-sheet-group {{item.single ? 'is-single' : ''}}">
+      <view class="pg-sheet-head">
+        <text class="pg-sheet-title">第 {{item.idx}} 张纸</text>
+        <text class="pg-sheet-note {{item.single ? 'is-accent' : ''}}">{{item.note}} · {{item.centsText}}</text>
+      </view>
+      <view class="pg-sheet-pair">
+        <template is="pgPageCard" data="{{card: item.front}}" />
+        <template wx:if="{{item.back}}" is="pgPageCard" data="{{card: item.back}}" />
+        <view wx:else class="pg-blank">
+          <text class="pg-blank-title">{{item.backPending ? 'P' + item.backNum + ' 待展开' : '背面留白'}}</text>
+          <text class="pg-blank-sub">{{item.backPending ? '点下方「展开后续页面」后显示' : item.blankNote}}</text>
+        </view>
+      </view>
+    </view>
+    <!-- 取消勾选的页不参与排纸，单独列在最后，点卡片即可勾回 -->
+    <view wx:if="{{droppedCards.length}}" class="pg-sheet-group is-dropped">
+      <view class="pg-sheet-head">
+        <text class="pg-sheet-title">已取消打印的页面</text>
+        <text class="pg-sheet-note">点卡片重新勾选</text>
+      </view>
+      <view class="pg-sheet-pair">
+        <block wx:for="{{droppedCards}}" wx:key="num">
+          <template is="pgPageCard" data="{{card: item}}" />
+        </block>
+      </view>
+    </view>
+  </block>
+  <!-- 画廊：按原页看 = 2 列 A4 缩略图 -->
+  <view wx:elif="{{pageCards.length}}" class="pg-grid">
+    <block wx:for="{{pageCards}}" wx:key="num">
+      <template is="pgPageCard" data="{{card: item}}" />
+    </block>
+  </view>
+
+  <button wx:if="{{remainingPages > 0}}" class="pg-more-btn" bindtap="loadMorePages" disabled="{{thumbsLoading}}">
+    {{thumbsLoading ? '加载中…' : '展开后续页面（剩余 ' + remainingPages + ' 页）'}}
+  </button>
+
+  <view wx:if="{{!file}}" class="p-group">
+    <view class="error">{{previewError || '文件引用已失效，请返回重新选择预览。'}}</view>
+    <button class="p-open-btn" bindtap="back">返回打印设置</button>
+  </view>
+
+  <!-- 底部悬浮玻璃操作坞（点击顶部条拉起融合选页抽屉） -->
+  <view wx:if="{{file}}" class="pg-dock">
+    <button class="pg-dock-spec" bindtap="openDrawer">
+      <text class="pg-dock-spec-text">{{rangeLabel}} · {{colorLabel}} · {{sideLabelText}} · {{copies}} 份</text>
+      <text class="pg-dock-spec-cta">选页与规格 ⌃</text>
+    </button>
+    <view class="pg-dock-row">
+      <view class="pg-dock-price-box">
+        <text class="pg-dock-k">已选 {{selectedCount}} 页 · {{sheetsCount}} 张纸 · {{copies}} 份</text>
+        <text class="pg-dock-v">{{canConfirm ? '¥' + priceStr : '—'}}</text>
+      </view>
+      <view class="pg-dock-btns">
+        <button class="pg-btn-add" bindtap="addMoreFiles">＋ 加文件</button>
+        <button class="pg-btn-done" bindtap="confirmBack" disabled="{{!canConfirm}}">加入清单</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 方案四核心：双向联动选页与规格抽屉（上方透视画廊） -->
+  <view wx:if="{{showDrawer && file}}" class="pg-drawer-mask" bindtap="closeDrawer">
+    <view class="pg-drawer" catchtap="preventBubble">
+      <view class="pg-drawer-handle" />
+      <view class="pg-drawer-head">
+        <view class="pg-drawer-title-wrap">
+          <text class="pg-drawer-title">选页与打印规格</text>
+          <text class="pg-drawer-sub">与上方预览画廊实时联动</text>
+        </view>
+        <button class="pg-drawer-close" bindtap="closeDrawer">看画廊 ⌄</button>
+      </view>
+
+      <view class="pg-drawer-body">
+        <!-- 打印页码：全部 / 连续页 / 指定页 -->
+        <view class="pg-sec">
+          <view class="pg-sec-head">
+            <text class="pg-sec-label">打印页码</text>
+            <text class="pg-sec-meta">{{canConfirm ? '已选 ' + selectedCount + ' 页 · ' + sheetsCount + ' 张纸' : ''}}</text>
+          </view>
+          <view class="pg-seg pg-seg-3">
+            <button class="pg-seg-btn {{rangeMode === 'all' ? 'is-on' : ''}}" data-mode="all" bindtap="setRangeMode">全部 ({{totalPages}}页)</button>
+            <button class="pg-seg-btn {{rangeMode === 'continuous' ? 'is-on' : ''}}" data-mode="continuous" bindtap="setRangeMode">连续页</button>
+            <button class="pg-seg-btn {{rangeMode === 'custom' ? 'is-on' : ''}}" data-mode="custom" bindtap="setRangeMode">指定页</button>
+          </view>
+
+          <view wx:if="{{rangeMode === 'continuous'}}" class="pg-range-pair">
+            <text class="pg-range-word">第</text>
+            <input class="pg-range-num" type="number" value="{{rangeFrom}}" bindinput="inputRangeFrom" maxlength="5" />
+            <text class="pg-range-word">页 — 第</text>
+            <input class="pg-range-num" type="number" value="{{rangeTo}}" bindinput="inputRangeTo" maxlength="5" />
+            <text class="pg-range-word">页</text>
+          </view>
+
+          <view wx:if="{{rangeMode === 'custom'}}" class="pg-input-wrap">
+            <input class="pg-text-input" value="{{customRange}}" bindinput="inputCustomRange" maxlength="100" placeholder="如 1-3,5；也可收起抽屉直接点缩略图" />
+          </view>
+          <view wx:if="{{rangeError}}" class="error">{{rangeError}}</view>
+        </view>
+
+        <!-- 打印颜色 -->
+        <view class="pg-sec">
+          <view class="pg-sec-head"><text class="pg-sec-label">打印颜色</text></view>
+          <view class="pg-seg {{partialColorSupported ? 'pg-seg-3' : 'pg-seg-2'}}">
+            <button class="pg-seg-btn {{colorMode === 'black' ? 'is-on' : ''}}" data-mode="black" bindtap="setColorMode">黑白</button>
+            <button class="pg-seg-btn {{colorMode === 'color' ? 'is-on' : ''}}" data-mode="color" bindtap="setColorMode">全部彩色</button>
+            <button wx:if="{{partialColorSupported}}" class="pg-seg-btn {{colorMode === 'partial' ? 'is-on' : ''}}" data-mode="partial" bindtap="setColorMode">部分彩色</button>
+          </view>
+          <view wx:if="{{colorMode === 'partial'}}" class="pg-input-wrap">
+            <input class="pg-text-input" value="{{colorPagesInput}}" bindinput="inputColorPages" maxlength="100" placeholder="如 3 或 2,5-6；也可回画廊直接点「彩 / 黑」" />
+            <text class="pg-field-hint">仅标记的页面按彩色显示与打印，其余页黑白</text>
+          </view>
+          <view wx:if="{{colorError}}" class="error">{{colorError}}</view>
+        </view>
+
+        <!-- 打印方式：双面 / 单面 / 部分单面（与打印颜色三段对称） -->
+        <view class="pg-sec">
+          <view class="pg-sec-head"><text class="pg-sec-label">打印方式</text><text class="pg-sec-meta">A4 纸 · 落单尾页按单面计</text></view>
+          <view class="pg-seg pg-seg-3">
+            <button class="pg-seg-btn {{sideMode === 'duplex' ? 'is-on' : ''}}" data-mode="duplex" bindtap="setSideMode">双面</button>
+            <button class="pg-seg-btn {{sideMode === 'single' ? 'is-on' : ''}}" data-mode="single" bindtap="setSideMode">单面</button>
+            <button class="pg-seg-btn {{sideMode === 'partial' ? 'is-on' : ''}}" data-mode="partial" bindtap="setSideMode">部分单面</button>
+          </view>
+          <view wx:if="{{sideMode === 'partial'}}" class="pg-input-wrap">
+            <input class="pg-text-input" value="{{singleSidedPagesInput}}" bindinput="inputSingleSidedPages" maxlength="100" placeholder="如 1 或 1,6；其余页双面" />
+              <view wx:if="{{sideError}}" class="error">{{sideError}}</view>
+              <text class="pg-field-hint">单面页独占一张纸、背面留白，其余页两两双面；也可回画廊逐页点「单面 / 双面」</text>
+          </view>
+        </view>
+
+        <!-- 份数 -->
+        <view class="pg-inline-row">
+          <view class="pg-inline-copy">
+            <text class="pg-sec-label">打印份数</text>
+            <text class="pg-field-hint">每份独立起印，不拼背</text>
+          </view>
+          <view class="pg-stepper">
+            <button class="pg-step-btn" data-delta="-1" bindtap="stepCopies" disabled="{{copies <= 1}}">−</button>
+            <text class="pg-step-val">{{copies}}</text>
+            <button class="pg-step-btn" data-delta="1" bindtap="stepCopies" disabled="{{copies >= 999}}">+</button>
+          </view>
+        </view>
+      </view>
+
+      <view class="pg-drawer-foot">
+        <view class="pg-dock-price-box">
+          <text class="pg-dock-k">已选 {{selectedCount}} 页 · {{sheetsCount}} 张纸 · {{copies}} 份</text>
+          <text class="pg-dock-v">{{canConfirm ? '¥' + priceStr : '—'}}</text>
+        </view>
+        <view class="pg-dock-btns">
+          <button class="pg-btn-add" bindtap="closeDrawer">回到画廊</button>
+          <button class="pg-btn-done" bindtap="confirmBack" disabled="{{!canConfirm}}">确定加入</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 单页高清放大预览灯箱 -->
+  <view wx:if="{{zoomPage}}" class="pg-zoom-mask" bindtap="closeZoom">
+    <view class="pg-zoom-top" catchtap="preventBubble">
+      <text class="pg-zoom-title">第 {{zoomPage.num}} / {{totalPages}} 页</text>
+      <view class="pg-zoom-top-acts">
+        <button class="pg-zoom-ghost" bindtap="openPreview">原装 PDF ↗</button>
+        <button class="pg-zoom-ghost" bindtap="closeZoom">关闭</button>
+      </view>
+    </view>
+    <view class="pg-zoom-stage" catchtap="preventBubble">
+      <image class="pg-zoom-img {{!zoomPage.isColor ? 'is-bw' : ''}}" src="{{zoomPage.thumbUrl}}" mode="aspectFit" />
+    </view>
+    <view class="pg-zoom-foot" catchtap="preventBubble">
+      <button class="pg-zoom-nav" data-delta="-1" bindtap="stepZoom" disabled="{{zoomPage.num <= 1}}">上一页</button>
+      <button class="pg-zoom-toggle {{zoomPage.selected ? 'is-on' : ''}}" data-num="{{zoomPage.num}}" bindtap="togglePage">
+        {{zoomPage.selected ? '✓ 已选中打印（点击取消）' : '＋ 勾选打印这一页'}}
+      </button>
+      <button class="pg-zoom-nav" data-delta="1" bindtap="stepZoom" disabled="{{zoomPage.num >= totalPages}}">下一页</button>
+    </view>
+  </view>
+</view>
